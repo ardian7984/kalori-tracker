@@ -793,7 +793,14 @@
     lunge: ['Walking Lunge / Split Squat', '2×10 per kaki', 'Kuadrisep, glute', 'lower', 'Langkah jauh, lutut belakang mendekati lantai.'],
     hipThrust: ['Hip Thrust', '3×12', 'Glute, hamstring', 'lower', 'Punggung atas di bangku, dorong pinggul sampai badan lurus.'],
     plank: ['Plank', '3×30–45 detik', 'Inti tubuh', 'plank', 'Siku di bawah bahu, badan lurus, jangan turunkan pinggul.'],
-    kneeRaise: ['Hanging Knee Raise / Reverse Crunch', '3×12', 'Perut bawah', 'plank', 'Angkat lutut perlahan, jangan mengayun.'],
+    kneeRaise: ['Hanging Leg Raises', '3×10', 'Perut bawah', 'plank', 'Bergantung, angkat kaki lurus tanpa mengayun badan.'],
+    treadmill: ['Treadmill Walk', '3×3 menit', 'Kaki, jantung', 'walk', 'Mulai pelan, naikkan kecepatan sampai napas masih bisa dipakai bicara.'],
+    straightArm: ['Straight-Arm Pulldown', '3×12', 'Punggung, trisep', 'arm', 'Lengan hampir lurus, tarik bar ke paha dengan otot punggung.'],
+    reversePec: ['Reverse Pec Deck', '3×12', 'Bahu belakang', 'raise', 'Duduk menghadap mesin, buka lengan ke belakang dengan kontrol.'],
+    backExt: ['Back Extension', '3×12', 'Punggung bawah, glute', 'lower', 'Turunkan badan perlahan, naik sampai badan lurus tanpa menghentak.'],
+    concentration: ['Concentration Curl', '3×10', 'Bisep', 'arm', 'Duduk, siku menempel paha dalam, angkat dumbbell perlahan.'],
+    reverseCurl: ['Reverse Curl', '3×12', 'Lengan bawah, bisep', 'arm', 'Pegangan telapak menghadap bawah, angkat bar ke arah dada.'],
+    deadHang: ['Dead Hang', '3×20 detik', 'Punggung, lengan, cengkeraman', 'pullV', 'Bergantung dengan lengan lurus, bahu aktif, napas tetap tenang.'],
     walk: ['Jalan santai', '30 menit', 'Kaki, jantung', 'walk', 'Jalan santai, napas tetap nyaman.'],
     mobility: ['Mobilitas', '10 menit', 'Seluruh tubuh', 'stretch', 'Gerakkan sendi perlahan tanpa nyeri.'],
     family: ['Aktivitas bersama keluarga', 'santai', 'Seluruh tubuh', 'walk', 'Bergerak ringan sambil berkumpul.'],
@@ -832,6 +839,7 @@
     legs: { n: 'Legs', l: ['squat', 'legPress', 'lunge', 'legExt', 'legCurl', 'calf'] },
     arms: { n: 'Biceps + Triceps', l: ['bbCurl', 'curl', 'hammer', 'preacher', 'cableCurl', 'triPush', 'skull', 'overheadTri', 'cgbp'] },
     abs: { n: 'Abs', l: ['crunch', 'legRaise', 'hangingLegRaise', 'plank', 'russianTwist'] },
+    full7: { n: 'Full body · Day 7', l: ['treadmill', 'latPulldown', 'row', 'dbRow', 'pullUp', 'straightArm', 'facePull', 'rearDelt', 'reversePec', 'shrug', 'backExt', 'deadlift', 'bbCurl', 'hammer', 'preacher', 'cableCurl', 'concentration', 'reverseCurl', 'deadHang', 'plank'] },
     walk: { n: 'Jalan kaki + mobilitas', l: ['walk', 'mobility'] },
     family: { n: 'Aktivitas keluarga', l: ['family', 'mobility'] },
     rest: { n: 'Istirahat penuh', l: ['walk'] },
@@ -844,36 +852,27 @@
     body: { 1: 'chest', 2: 'back', 3: 'shoulders', 4: 'legs', 5: 'arms', 6: 'abs', 0: 'rest' },
   };
 
-  // Potongan gambar dari poster "Exercise List" (img/exercise-poster.jpg, 1024×1536).
-  // Setiap panel berisi beberapa baris gerakan; tiap baris dipotong sesuai jenis gerakannya.
-  const PANELS = {
-    chest: { x: 16, y: 270, w: 342, h: 416, rows: 6 },
-    back: { x: 358, y: 270, w: 323, h: 416, rows: 6 },
-    legs: { x: 681, y: 270, w: 323, h: 416, rows: 6 },
-    shoulders: { x: 17, y: 783, w: 340, h: 330, rows: 5 },
-    biceps: { x: 357, y: 783, w: 324, h: 330, rows: 5 },
-    triceps: { x: 681, y: 783, w: 323, h: 330, rows: 5 },
-    abs: { x: 200, y: 1160, w: 148, h: 215, rows: 1 },
-  };
-
-  const PHOTO = {
-    bench: ['chest', 0], inclineDb: ['chest', 1], decline: ['chest', 2], fly: ['chest', 3], crossover: ['chest', 4], pushUp: ['chest', 5],
-    latPulldown: ['back', 0], pullUp: ['back', 1], deadlift: ['back', 2], row: ['back', 3], tbar: ['back', 4], dbRow: ['back', 5],
-    squat: ['legs', 0], legPress: ['legs', 1], lunge: ['legs', 2], legExt: ['legs', 3], legCurl: ['legs', 4], calf: ['legs', 5],
-    shoulderPress: ['shoulders', 0], latRaise: ['shoulders', 1], frontRaise: ['shoulders', 2], rearDelt: ['shoulders', 3], shrug: ['shoulders', 4],
-    bbCurl: ['biceps', 0], curl: ['biceps', 1], hammer: ['biceps', 2], preacher: ['biceps', 3], cableCurl: ['biceps', 4],
-    triPush: ['triceps', 0], skull: ['triceps', 1], dips: ['triceps', 2], overheadTri: ['triceps', 3], cgbp: ['triceps', 4],
-    crunch: ['abs', 0], legRaise: ['abs', 0], hangingLegRaise: ['abs', 0], plank: ['abs', 0], russianTwist: ['abs', 0],
-    kneeRaise: ['abs', 0], goblet: ['legs', 0], chestPress: ['chest', 0], inclineChest: ['chest', 1], dbBench: ['chest', 1], seatedRow: ['back', 3],
+  // Gambar dari poster "Full-Body Gym Workout for Men — Day 7" (img/exercise-fullbody.jpg, 1195×1600).
+  // Poster berisi 20 kotak (5 kolom × 4 baris); setiap latihan memakai kotaknya sendiri.
+  const FB_X = [27, 254, 484, 712, 943];
+  const FB_Y = [232, 548, 903, 1253];
+  const FB_W = 224;
+  const FB_H = [300, 348, 342, 319];
+  const FB_CELL = {
+    treadmill: [0, 0], latPulldown: [0, 1], row: [0, 2], seatedRow: [0, 2], dbRow: [0, 3], pullUp: [0, 4],
+    straightArm: [1, 0], facePull: [1, 1], rearDelt: [1, 2], reversePec: [1, 3], shrug: [1, 4],
+    backExt: [2, 0], deadlift: [2, 1], bbCurl: [2, 2], hammer: [2, 3], preacher: [2, 4],
+    cableCurl: [3, 0], curl: [3, 1], concentration: [3, 1], reverseCurl: [3, 2], deadHang: [3, 3], plank: [3, 4],
   };
 
   function shotStyle(id) {
-    const at = PHOTO[id];
+    const at = FB_CELL[id];
     if (!at) return '';
-    const p = PANELS[at[0]];
-    const W = 1024, H = 1536;
-    const x = p.x, y = p.y + at[1] * p.h / p.rows, w = p.w, h = p.h / p.rows;    const bx = x / W * 100, by = y / H * 100, bw = w / W * 100, bh = h / H * 100;
-    return `background-size:${(10000 / bw).toFixed(2)}% ${(10000 / bh).toFixed(2)}%;background-position:${(bx / (100 - bw) * 100).toFixed(2)}% ${(by / (100 - bh) * 100).toFixed(2)}%;aspect-ratio:${w.toFixed(0)} / ${h.toFixed(0)}`;
+    const W = 1195, H = 1600;
+    const [r, c] = at;
+    const x = FB_X[c], y = FB_Y[r], w = FB_W, h = FB_H[r];
+    const bx = x / W * 100, by = y / H * 100, bw = w / W * 100, bh = h / H * 100;
+    return `background-size:${(10000 / bw).toFixed(2)}% ${(10000 / bh).toFixed(2)}%;background-position:${(bx / (100 - bw) * 100).toFixed(2)}% ${(by / (100 - bh) * 100).toFixed(2)}%;aspect-ratio:${w} / ${h}`;
   }
 
   const GYM_ART = {
@@ -964,6 +963,7 @@
 
   // ---------- Program gym (push / pull / leg) ----------
   let exOpen = '';
+  let sessOpen = '';
   let menuNow = [];
 
   function gymFreq() {
@@ -991,6 +991,26 @@
       ${open ? `<div class="exdetail">${shotStyle(id) ? `<div class="shot" style="${shotStyle(id)}"></div>` : (GYM_ART[e[3]] || '')}<p class="muted">${e[4]}</p></div>` : ''}`;
   }
 
+  function sessionRow(id, d) {
+    const s = SESSIONS[id];
+    if (!s) return '';
+    const chk = schedOf(d);
+    const done = s.l.filter(x => chk['x-' + x]).length;
+    const open = sessOpen === id;
+    return `<div class="exrow ${done === s.l.length ? 'done' : ''}">
+        <div class="exmain" data-act="sexp" data-s="${id}"><b>${s.n}</b><small>${s.l.length} latihan · ${done} selesai</small></div>
+        <span class="exchev">${open ? '▴' : '▾'}</span>
+      </div>
+      ${open ? s.l.map(x => exRow(x, d, chk)).join('') : ''}`;
+  }
+
+  function sessionList(d) {
+    const wk = WEEKS[gymFreq()];
+    const cur = sessionFor(d);
+    const ids = [...new Set(Object.values(wk).concat('full7'))].filter(id => SESSIONS[id] && SESSIONS[id] !== cur && id !== 'rest');
+    return ids.map(id => sessionRow(id, d)).join('');
+  }
+
   function gymCard(d) {
     const s = sessionFor(d);
     const chk = schedOf(d);
@@ -1001,6 +1021,9 @@
       <div class="freqpills">${[[3, '3×/minggu'], [4, '4×/minggu'], [6, '6×/minggu'], ['body', 'Per bagian']].map(([v, l]) => `<button class="pill ${freq === v ? 'on' : ''}" data-act="gfreq" data-f="${v}">${l}</button>`).join('')}</div>
       ${s.l.map(id => exRow(id, d, chk)).join('')}
       <p class="muted">${freq === 'body' ? 'Per bagian: Senin Chest, Selasa Back, Rabu Shoulders, Kamis Legs, Jumat Biceps + Triceps, Sabtu Abs, Minggu istirahat.' : 'Ketuk nama latihan untuk melihat gambar dari poster dan cara melakukannya.'}</p>
+      <h3 style="margin-top:14px">Sesi lain</h3>
+      <p class="muted">Pilih sesi untuk melihat gerakannya, termasuk Full body Day 7 (20 gerakan) yang bisa dilakukan kapan saja.</p>
+      ${sessionList(d)}
     </section>`;
   }
 
@@ -1654,6 +1677,9 @@
       case 'ifOff': return ifOff();
       case 'tick': return toggleSched(d.k, d.d);
       case 'xopen': return toggleExOpen(d.x);
+      case 'sexp':
+        sessOpen = sessOpen === d.s ? '' : d.s;
+        return render();
       case 'xtick': return toggleEx(d.x, d.d);
       case 'gfreq': return setGymFreq(d.f === 'body' ? 'body' : Number(d.f));
       case 'menuAdd': return addMenu(Number(d.i));

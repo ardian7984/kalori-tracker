@@ -394,7 +394,7 @@ input[type=file] { padding: 8px; }
 .exbox.on::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; }
 .freqpills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 10px; }
 .freqpills .pill { text-align: center; padding: 8px 2px; font-size: 12px; }
-.shot { width: 100%; background-image: url('img/exercise-poster.jpg'); background-repeat: no-repeat; border-radius: 12px; display: block; }
+.shot { width: 100%; background-image: url('img/exercise-fullbody.jpg'); background-repeat: no-repeat; border-radius: 12px; display: block; background-color: #fff; }
 .exmain { flex: 1; min-width: 0; cursor: pointer; }
 .exmain b { display: block; font-size: 14px; }
 .exmain small { display: block; color: var(--muted); font-size: 12px; }
