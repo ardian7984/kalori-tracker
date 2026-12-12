@@ -26,6 +26,47 @@
     'kcal dalam kkal; protein, fat (lemak), carbs (karbohidrat) dan fiber (serat) dalam gram; semua untuk total porsi yang terlihat. ' +
     'Jika tidak ada makanan, balas {"items":[]}.';
 
+  // [nama, kkal, protein, lemak, karbo, serat per 100 g, porsi, gram per porsi]
+  const FOOD_DB = [
+    ['Nasi putih', 175, 2.7, 0.3, 40, 0.2, '1 piring', 200],
+    ['Nasi goreng', 185, 4.5, 6, 29, 1, '1 piring', 250],
+    ['Mie goreng', 190, 5, 7, 27, 1.5, '1 piring', 200],
+    ['Bubur ayam', 90, 4.4, 2.5, 12, 0.5, '1 mangkuk', 300],
+    ['Bakso dengan mi', 130, 8, 5, 14, 1, '1 mangkuk', 300],
+    ['Soto ayam', 70, 5, 3, 5, 0.5, '1 mangkuk', 350],
+    ['Gado-gado', 120, 5, 7, 10, 2.5, '1 piring', 300],
+    ['Sate ayam dengan bumbu kacang', 200, 18, 11, 8, 1, '1 porsi (5 tusuk)', 150],
+    ['Rendang daging', 195, 22, 10, 4, 0.8, '1 potong', 100],
+    ['Ayam goreng paha dengan kulit', 245, 22, 17, 6, 0, '1 potong', 100],
+    ['Ayam goreng tepung', 260, 18, 16, 12, 0.6, '1 potong', 100],
+    ['Ayam bakar tanpa kulit', 165, 31, 3.6, 0, 0, '1 potong', 100],
+    ['Ayam dada rebus', 165, 31, 3.6, 0, 0, '1 potong', 100],
+    ['Telur goreng', 196, 13.6, 15.3, 0.8, 0, '1 butir', 50],
+    ['Telur rebus', 155, 12.6, 10.6, 1.1, 0, '1 butir', 50],
+    ['Tempe goreng', 200, 19, 12, 10, 1.5, '1 potong', 25],
+    ['Tahu goreng', 180, 12, 12, 6, 0.5, '1 potong', 50],
+    ['Ikan lele goreng', 200, 19, 11, 5, 0, '1 ekor', 100],
+    ['Sayur bayam rebus', 23, 2.9, 0.4, 3.6, 2.2, '1 mangkuk', 100],
+    ['Tumis kangkung', 75, 3, 4.5, 6, 2.2, '1 mangkuk', 100],
+    ['Kentang goreng', 312, 3.4, 15, 41, 3.8, '1 porsi', 100],
+    ['Roti tawar', 265, 9, 3.2, 49, 2.7, '1 lembar', 30],
+    ['Donat gula', 400, 5, 21, 48, 1.5, '1 buah', 60],
+    ['Mi instan goreng', 450, 9, 17, 63, 2, '1 bungkus', 85],
+    ['Kacang tanah goreng', 567, 25.8, 49, 16, 8.5, '1 genggam', 30],
+    ['Pisang', 89, 1.1, 0.3, 23, 2.6, '1 buah sedang', 100],
+    ['Apel', 52, 0.3, 0.2, 14, 2.4, '1 buah', 150],
+    ['Jeruk', 47, 0.9, 0.1, 12, 2.4, '1 buah', 130],
+    ['Pepaya', 43, 0.5, 0.3, 11, 1.7, '1 potong', 150],
+    ['Alpukat', 160, 2, 15, 9, 7, '1/2 buah', 100],
+    ['Yogurt plain', 61, 3.5, 3.3, 4.7, 0, '1 cup', 150],
+    ['Susu sapi full cream', 61, 3.2, 3.3, 4.8, 0, '1 gelas', 200],
+    ['Teh manis', 35, 0, 0, 9, 0, '1 gelas', 200],
+    ['Es teh manis', 25, 0, 0, 6, 0, '1 gelas', 250],
+    ['Kopi susu gula', 60, 1, 2, 9, 0, '1 gelas', 200],
+    ['Jus jeruk tanpa gula', 45, 0.7, 0.2, 10, 0.2, '1 gelas', 200],
+    ['Air putih', 0, 0, 0, 0, 0, '1 gelas', 250],
+  ];
+
   const base = () => ({
     profile: null,
     days: {},
@@ -49,6 +90,9 @@
   let tab = db.profile ? 'today' : 'profile';
   let day;
   let sh = null; // state of the open add/edit sheet
+  let foodList = [];
+  let foodTimer;
+  let foodSeq = 0;
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -185,6 +229,90 @@
       carbs: num(i.carbs),
       fiber: num(i.fiber),
     }));
+  }
+
+  // ---------- Food search (local list + Open Food Facts) ----------
+
+  function searchLocal(q) {
+    const s = q.toLowerCase();
+    return FOOD_DB.filter(f => f[0].toLowerCase().includes(s)).slice(0, 8).map(f => ({
+      name: f[0], kcal: f[1], protein: f[2], fat: f[3], carbs: f[4], fiber: f[5], portion: f[6], grams: f[7], src: 'Lokal',
+    }));
+  }
+
+  async function searchOff(q) {
+    const url = 'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&search_terms=' + encodeURIComponent(q);
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('Pencarian internet gagal');
+    const j = await r.json();
+    return (j.products || [])
+      .filter(p => p.product_name && p.nutriments && p.nutriments['energy-kcal_100g'] != null)
+      .map(p => {
+        const n = p.nutriments;
+        const g = parseFloat(String(p.serving_size || '').match(/(\d+(?:[.,]\d+)?)\s*g\b/)?.[1]?.replace(',', '.'));
+        return {
+          name: p.product_name + (p.brands ? ` (${p.brands.split(',')[0]})` : ''),
+          kcal: num(n['energy-kcal_100g']),
+          protein: num(n['proteins_100g']),
+          fat: num(n['fat_100g']),
+          carbs: num(n['carbohydrates_100g']),
+          fiber: num(n['fiber_100g']),
+          portion: p.serving_size || '',
+          grams: g || 0,
+          src: 'Internet',
+        };
+      });
+  }
+
+  function paintFood(list, note) {
+    foodList = list;
+    const rows = list.map((f, i) => `
+      <div class="item">
+        <b>${esc(f.name)}</b> <span class="muted">· ${f.src}</span>
+        <div class="muted">per 100 g: ${fmt(f.kcal)} kkal · P ${r1(f.protein)} · L ${r1(f.fat)} · K ${r1(f.carbs)} g</div>
+        <div class="row" style="margin-top:8px">
+          <input id="fg${i}" inputmode="decimal" value="${f.grams || 100}" style="flex:none;width:90px">
+          <span class="muted">g${f.portion ? ` (${esc(f.portion)})` : ''}</span>
+          <button class="ghost" data-act="addFood" data-i="${i}">+ Tambah</button>
+        </div>
+      </div>`).join('');
+    $('#foodRes').innerHTML = rows + (note ? `<p class="muted">${note}</p>` : '');
+  }
+
+  function onFoodQuery(text) {
+    const q = text.trim();
+    const seq = ++foodSeq;
+    clearTimeout(foodTimer);
+    if (!q) return paintFood([], '');
+    const local = searchLocal(q);
+    paintFood(local, '');
+    if (q.length < 3) return;
+    foodTimer = setTimeout(async () => {
+      try {
+        const all = local.concat(await searchOff(q));
+        if (seq === foodSeq) paintFood(all, all.length ? '' : 'Makanan tidak ditemukan. Tambah manual di bawah.');
+      } catch (e) {
+        if (seq === foodSeq) paintFood(local, 'Pencarian internet tidak tersedia. Hasil lokal tetap bisa dipakai.');
+      }
+    }, 500);
+  }
+
+  function addFood(i) {
+    const f = foodList[i];
+    const g = num(document.getElementById('fg' + i).value);
+    if (!f || !g) return toast('Isi jumlah gram dulu');
+    const k = g / 100;
+    sh.items.push({
+      name: `${f.name} (${Math.round(g)} g)`,
+      kcal: f.kcal * k,
+      protein: f.protein * k,
+      fat: f.fat * k,
+      carbs: f.carbs * k,
+      fiber: f.fiber * k,
+    });
+    foodList = [];
+    renderSheet();
+    toast('Ditambahkan ke rincian');
   }
 
   // ---------- Views ----------
@@ -397,6 +525,9 @@
       <label>Foto makanan<input id="photoIn" type="file" accept="image/*"></label>
       <label>Keterangan (opsional)<textarea id="hint" rows="2" placeholder="Contoh: nasi 1 piring, ayam goreng 1 potong, es teh manis">${esc(sh.hint)}</textarea></label>
       <button class="btn full" data-act="analyze" ${sh.b64 ? '' : 'disabled'}>Analisis foto dengan AI</button>
+      <h3>Cari makanan</h3>
+      <label>Ketik nama makanan<input id="foodQ" type="search" placeholder="Contoh: nasi putih, pisang, sate ayam"></label>
+      <div id="foodRes"></div>
       <h3>Rincian makanan</h3>
       ${items || '<p class="muted">Belum ada item. Analisis foto atau tambah manual.</p>'}
       <button class="ghost full" data-act="addItem">+ Tambah item manual</button>
@@ -541,6 +672,7 @@
       case 'rmItem':
         sh.items.splice(Number(d.i), 1);
         return renderSheet();
+      case 'addFood': return addFood(Number(d.i));
       case 'saveMeal': return saveMeal();
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
@@ -566,6 +698,8 @@
     const t = e.target;
     if (t.id === 'hint') {
       sh.hint = t.value;
+    } else if (t.id === 'foodQ') {
+      onFoodQuery(t.value);
     } else if (t.dataset.f) {
       const it = sh.items[Number(t.dataset.i)];
       it[t.dataset.f] = t.dataset.f === 'name' ? t.value : num(t.value);
