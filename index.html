@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Kalori Tracker</title>
-  <meta name="theme-color" content="#16a34a">
+  <meta name="theme-color" content="#f97316">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kalori">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=3">
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
     window.addEventListener('error', function (e) {
       var v = document.getElementById('view');
@@ -21,16 +21,21 @@
 </head>
 <body>
   <header class="top">
-    <h1>Kalori Tracker</h1>
-    <small id="subtitle"></small>
+    <div class="brand">
+      <span class="logo">🍴</span>
+      <div>
+        <h1>Kalori Tracker</h1>
+        <small id="subtitle">Makan sehat, hidup ceria</small>
+      </div>
+    </div>
   </header>
 
   <main id="view"></main>
 
   <nav class="tabs">
-    <button data-tab="today">Hari</button>
-    <button data-tab="weight">Berat</button>
-    <button data-tab="profile">Profil</button>
+    <button data-tab="today"><span>🍽️</span>Hari</button>
+    <button data-tab="weight"><span>⚖️</span>Berat</button>
+    <button data-tab="profile"><span>👤</span>Profil</button>
   </nav>
 
   <div id="sheet" class="sheet hidden">
@@ -45,6 +50,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

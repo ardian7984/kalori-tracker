@@ -76,6 +76,12 @@
     ['Air putih', 0, 0, 0, 0, 0, '1 gelas', 250],
   ];
 
+  const CATS = [
+    ['Nasi', 'nasi', '🍚'], ['Mie', 'mie', '🍜'], ['Ayam', 'ayam', '🍗'], ['Burger', 'burger', '🍔'],
+    ['Pizza', 'pizza', '🍕'], ['Bakso', 'bakso', '🍲'], ['Minuman', 'teh', '🥤'], ['Buah', 'pisang', '🍌'],
+    ['Kue', 'donat', '🍩'], ['Sayur', 'sayur', '🥬'],
+  ];
+
   const base = () => ({
     profile: null,
     days: {},
@@ -348,7 +354,7 @@
     const kcal = sumItems(m.items).kcal;
     const names = m.items.map(i => esc(i.name)).join(', ');
     return `<article class="meal">
-      ${m.thumb ? `<img src="${m.thumb}" alt="">` : ''}
+      ${m.thumb ? `<img src="${m.thumb}" alt="">` : '<div class="thumb">🍽️</div>'}
       <div class="meal-body">
         <b>${names}</b>
         <div class="muted">${m.time} · ${fmt(kcal)} kkal</div>
@@ -377,7 +383,7 @@
         <div><b>${dayLabel(day)}</b>${isToday ? '<div class="muted">Hari ini</div>' : ''}</div>
         <button class="ghost" data-day="1" ${isToday ? 'disabled' : ''}>›</button>
       </div>
-      <section class="card">
+      <section class="card hero">
         <div class="big"><b>${fmt(s.kcal)}</b><span>/ ${fmt(t.kcal)} kkal</span></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <p class="muted">${left >= 0 ? `Sisa ${fmt(left)} kkal` : `Lebih ${fmt(-left)} kkal dari target`}</p>
@@ -386,7 +392,7 @@
         ${macroRow('Karbo', s.carbs, t.carbs)}
         ${macroRow('Serat', s.fiber, t.fiber)}
       </section>
-      <button class="btn full" data-act="add">+ Tambah makanan dari foto</button>
+      <button class="btn full" data-act="add">📸 Tambah makanan dari foto</button>
       <h3>Makanan hari ini</h3>
       ${meals.length ? meals.map(mealCard).join('') : '<p class="muted">Belum ada makanan tercatat.</p>'}`;
   }
@@ -548,6 +554,7 @@
       <label>Keterangan (opsional)<textarea id="hint" rows="2" placeholder="Contoh: nasi 1 piring, ayam goreng 1 potong, es teh manis">${esc(sh.hint)}</textarea></label>
       <button class="btn full" data-act="analyze" ${sh.b64 ? '' : 'disabled'}>Analisis foto dengan AI</button>
       <h3>Cari makanan</h3>
+      <div class="chips">${CATS.map(c => `<button class="chip" data-act="cat" data-q="${c[1]}"><span>${c[2]}</span>${c[0]}</button>`).join('')}</div>
       <label>Ketik nama makanan<input id="foodQ" type="search" placeholder="Contoh: nasi putih, pisang, sate ayam"></label>
       <div id="foodRes"></div>
       <h3>Rincian makanan</h3>
@@ -694,6 +701,9 @@
       case 'rmItem':
         sh.items.splice(Number(d.i), 1);
         return renderSheet();
+      case 'cat':
+        document.getElementById('foodQ').value = d.q;
+        return onFoodQuery(d.q);
       case 'addFood': return addFood(Number(d.i));
       case 'saveMeal': return saveMeal();
       case 'delWeight':
