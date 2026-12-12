@@ -923,7 +923,7 @@
     const on = !!chk['x-' + id];
     const open = exOpen === id;
     return `<div class="exrow ${on ? 'done' : ''}">
-        <button class="extick" data-act="xtick" data-x="${id}" data-d="${d}" aria-label="Tandai selesai">${on ? '✅' : '⬜'}</button>
+        <button class="extick" data-act="xtick" data-x="${id}" data-d="${d}" aria-label="Tandai selesai"><span class="exbox ${on ? 'on' : ''}"></span></button>
         <div class="exmain" data-act="xopen" data-x="${id}">
           <b>${e[0]}</b><small>${e[1]} · ${e[2]}</small>
         </div>
@@ -939,7 +939,7 @@
     const freq = gymFreq();
     return `<section class="card">
       <div class="whead"><div><h3>Program gym · ${s.n}</h3><p class="muted">${done} dari ${s.l.length} latihan selesai</p></div><b class="wpct">${done}/${s.l.length}</b></div>
-      <div class="pills wrap">${[3, 4, 6].map(f => `<button class="pill ${freq === f ? 'on' : ''}" data-act="gfreq" data-f="${f}">${f}×/minggu</button>`).join('')}</div>
+      <div class="freqpills">${[3, 4, 6].map(f => `<button class="pill ${freq === f ? 'on' : ''}" data-act="gfreq" data-f="${f}">${f}×/minggu</button>`).join('')}</div>
       ${s.l.map(id => exRow(id, d, chk)).join('')}
       <p class="muted">3×: Push–Pull–Leg. 4×: Push–Pull–Leg–Upper campuran. 6×: Push–Pull–Leg dua kali. Ketuk nama latihan untuk melihat gambar gerakan dan cara melakukannya.</p>
     </section>`;
@@ -990,14 +990,17 @@
     const yday = new Set((db.days[shiftDay(d, -1)] || []).flatMap(m => m.items.map(i => String(i.name).toLowerCase())));
     const share = { Sarapan: 0.26, 'Makan Siang': 0.36, 'Makan Malam': 0.3, Camilan: 0.08 };
     const sumShare = slots.reduce((a, n) => a + (share[n] || 0.2), 0);
-    const picks = slots.map(name => {
+    const picks = slots.map((name, k) => {
       const aim = budget * (share[name] || 0.2) / sumShare;
-      const best = (MENU[name] || []).map(o => {
+      const list = (MENU[name] || []).map(o => {
         let s = Math.abs(o[1] - aim);
         if (words.some(w => o[0].toLowerCase().includes(w))) s -= 60;
         if (yday.has(o[0].toLowerCase())) s += 80;
         return { o, s };
-      }).sort((a, b) => a.s - b.s)[0];
+      }).sort((a, b) => a.s - b.s);
+      // Pilih bergantian di antara 3 pilihan terbaik agar menu tidak itu-itu saja.
+      const top = list.slice(0, 3);
+      const best = top.length ? top[(parseYmd(d).getDate() + k) % top.length] : list[0];
       if (!best) return null;
       const o = best.o;
       return { slot: name, name: o[0], kcal: o[1], protein: o[2], fat: o[3], carbs: o[4], fiber: o[5] };
