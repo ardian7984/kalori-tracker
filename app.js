@@ -65,6 +65,7 @@
     ['Kopi susu gula', 60, 1, 2, 9, 0, '1 gelas', 200],
     ['Jus jeruk tanpa gula', 45, 0.7, 0.2, 10, 0.2, '1 gelas', 200],
     ['Burger daging', 250, 13, 12, 25, 1.5, '1 buah', 200],
+    ['Burger daging dengan roti dan isian 70 g (tanpa sayur)', 269, 16.9, 11.5, 23, 1.2, '1 burger (±130 g)', 130],
     ['Pizza keju', 266, 11, 10, 33, 2.3, '1 slice', 107],
     ['Cendol', 150, 1.5, 7, 20, 0.5, '1 mangkuk', 300],
     ['Kopi susu caramel macchiato', 75, 2.5, 3, 10, 0, '1 gelas', 350],
@@ -241,15 +242,28 @@
 
   // ---------- Food search (local list + Open Food Facts) ----------
 
+  const STOP = new Set(['dan', 'dengan', 'yang', 'sama', 'isian', 'isi', 'gram', 'porsi', 'satu', 'buah', 'untuk', 'dari', 'makan', 'tadi', 'saya', 'aku', 'ada', 'tidak', 'pakai', 'sekitar', 'kira', 'kurang', 'lebih']);
+
+  function searchWords(q) {
+    return q.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !STOP.has(w));
+  }
+
   function searchLocal(q) {
-    const s = q.toLowerCase();
-    return FOOD_DB.filter(f => f[0].toLowerCase().includes(s)).slice(0, 8).map(f => ({
-      name: f[0], kcal: f[1], protein: f[2], fat: f[3], carbs: f[4], fiber: f[5], portion: f[6], grams: f[7], src: 'Lokal',
-    }));
+    const ws = searchWords(q);
+    return FOOD_DB
+      .map(f => ({ f, hit: ws.filter(w => f[0].toLowerCase().includes(w)).length }))
+      .filter(x => x.hit > 0)
+      .sort((a, b) => b.hit - a.hit)
+      .slice(0, 8)
+      .map(({ f }) => ({
+        name: f[0], kcal: f[1], protein: f[2], fat: f[3], carbs: f[4], fiber: f[5], portion: f[6], grams: f[7], src: 'Lokal',
+      }));
   }
 
   async function searchOff(q) {
-    const url = 'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&search_terms=' + encodeURIComponent(q);
+    const terms = searchWords(q).join(' ');
+    if (!terms) return [];
+    const url = 'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=8&search_terms=' + encodeURIComponent(terms);
     const r = await fetch(url);
     if (!r.ok) throw new Error('Pencarian internet gagal');
     const j = await r.json();
