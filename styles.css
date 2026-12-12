@@ -392,8 +392,9 @@ input[type=file] { padding: 8px; }
 .exbox { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--muted); display: grid; place-items: center; }
 .exbox.on { background: #10B981; border-color: #10B981; }
 .exbox.on::after { content: "✓"; color: #fff; font-size: 13px; font-weight: 700; line-height: 1; }
-.freqpills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 10px; }
-.freqpills .pill { text-align: center; padding: 8px 4px; font-size: 13px; }
+.freqpills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 10px; }
+.freqpills .pill { text-align: center; padding: 8px 2px; font-size: 12px; }
+.shot { width: 100%; background-image: url('img/exercise-poster.jpg'); background-repeat: no-repeat; border-radius: 12px; display: block; }
 .exmain { flex: 1; min-width: 0; cursor: pointer; }
 .exmain b { display: block; font-size: 14px; }
 .exmain small { display: block; color: var(--muted); font-size: 12px; }

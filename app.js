@@ -782,6 +782,7 @@
     overheadTri: ['Overhead Triceps Extension', '2×12', 'Trisep', 'arm', 'Siku dekat telinga, turun perlahan di belakang kepala.'],
     curl: ['Dumbbell Curl', '2×12–15', 'Bisep', 'arm', 'Siku diam di sisi, angkat tanpa mengayun badan.'],
     hammer: ['Hammer Curl', '2×12', 'Bisep, lengan bawah', 'arm', 'Telapak menghadap satu sama lain, angkat dengan kontrol.'],
+    squat: ['Barbell Squat', '3×8–10', 'Kuadrisep, glute, inti', 'lower', 'Bar di punggung, duduk ke belakang, lutut ke luar, dada tetap tegak.'],
     legPress: ['Leg Press', '3×10–12', 'Kuadrisep, glute', 'lower', 'Turun sampai lutut 90°, lutut mengikuti arah kaki.'],
     goblet: ['Goblet Squat', '3×10', 'Kuadrisep, glute, inti', 'lower', 'Dumbbell di dada, duduk ke belakang, lutut ke luar.'],
     rdl: ['Romanian Deadlift', '3×10', 'Hamstring, glute, punggung bawah', 'lower', 'Dorong pinggul ke belakang, bar dekat kaki, punggung lurus.'],
@@ -796,16 +797,41 @@
     walk: ['Jalan santai', '30 menit', 'Kaki, jantung', 'walk', 'Jalan santai, napas tetap nyaman.'],
     mobility: ['Mobilitas', '10 menit', 'Seluruh tubuh', 'stretch', 'Gerakkan sendi perlahan tanpa nyeri.'],
     family: ['Aktivitas bersama keluarga', 'santai', 'Seluruh tubuh', 'walk', 'Bergerak ringan sambil berkumpul.'],
+    decline: ['Decline Bench Press', '3×10–12', 'Dada bawah, trisep', 'pushH', 'Bangku menurun, dorong bar dari dada bawah ke atas.'],    fly: ['Chest Fly', '3×12', 'Dada', 'pushH', 'Siku sedikit bengkok, buka lengan lebar lalu rapatkan seperti memeluk.'],
+    crossover: ['Cable Crossover', '3×12', 'Dada', 'pushH', 'Tarik gagang dari atas ke bawah depan dada, siku tetap bengkok.'],
+    pushUp: ['Push-Up', '3×10–15', 'Dada, trisep, inti', 'pushH', 'Badan lurus, siku menekuk ke belakang, dorong sampai lurus.'],
+    deadlift: ['Barbell Deadlift', '3×6–8', 'Punggung, hamstring, glute', 'lower', 'Bar dekat tulang kering, punggung lurus, berdiri dengan pinggul dan lutut.'],
+    tbar: ['T-Bar Row', '3×10', 'Punggung tengah', 'pullH', 'Dada tinggi, tarik gagang ke perut, siku dekat badan.'],
+    dbRow: ['One-Arm Dumbbell Row', '3×10 per sisi', 'Punggung, bisep', 'pullH', 'Tangan bertumpu di bangku, tarik dumbbell ke pinggang.'],
+    frontRaise: ['Front Raise', '3×12', 'Bahu depan', 'raise', 'Angkat lurus ke depan sampai setinggi bahu, turun perlahan.'],
+    rearDelt: ['Rear Delt Fly', '3×15', 'Bahu belakang', 'raise', 'Bungkukkan badan, buka lengan ke samping, siku sedikit bengkok.'],
+    shrug: ['Shrugs', '3×15', 'Trapezius', 'raise', 'Angkat bahu ke arah telinga, tahan sebentar lalu turun.'],
+    bbCurl: ['Barbell Curl', '3×8–10', 'Bisep', 'arm', 'Siku diam di sisi badan, angkat bar tanpa mengayun punggung.'],
+    preacher: ['Preacher Curl', '3×10–12', 'Bisep', 'arm', 'Lengan menempel di bantalan, angkat perlahan lalu turun penuh.'],
+    cableCurl: ['Cable Curl', '3×12', 'Bisep', 'arm', 'Berdiri tegak, tarik gagang ke atas dengan siku diam.'],
+    skull: ['Skull Crushers', '3×10–12', 'Trisep', 'arm', 'Berbaring, siku tetap di tempat, turunkan bar ke dahi lalu luruskan.'],
+    dips: ['Dips', '3×8–12', 'Trisep, dada', 'arm', 'Turun sampai siku 90°, dorong ke atas tanpa mengayun.'],
+    cgbp: ['Close Grip Bench Press', '3×8–10', 'Trisep, dada', 'pushH', 'Pegangan selebar bahu, siku rapat, dorong sampai lurus.'],
+    crunch: ['Crunches', '3×15–20', 'Perut atas', 'plank', 'Punggung bawah menempel, angkat bahu sedikit, jangan menarik leher.'],
+    legRaise: ['Leg Raises', '3×12', 'Perut bawah', 'plank', 'Berbaring, angkat kaki lurus sampai 90°, turun perlahan.'],
+    hangingLegRaise: ['Hanging Leg Raises', '3×10', 'Perut bawah', 'plank', 'Bergantung, angkat kaki lurus tanpa mengayun badan.'],
+    russianTwist: ['Russian Twist', '3×20', 'Perut samping', 'plank', 'Duduk miring, putar badan ke kiri dan kanan dengan kontrol.'],
   };
 
   const SESSIONS = {
     pushA: { n: 'Push A', l: ['bench', 'inclineDb', 'shoulderPress', 'latRaise', 'triPush', 'overheadTri'] },
-    pushB: { n: 'Push B', l: ['dbBench', 'chestPress', 'inclineChest', 'latRaise', 'triPush'] },
-    pullA: { n: 'Pull A', l: ['latPulldown', 'row', 'facePull', 'curl', 'hammer'] },
-    pullB: { n: 'Pull B', l: ['pullUp', 'seatedRow', 'facePull', 'hammer'] },
+    pushB: { n: 'Push B', l: ['decline', 'fly', 'pushUp', 'frontRaise', 'skull', 'cgbp'] },
+    pullA: { n: 'Pull A', l: ['latPulldown', 'row', 'shrug', 'curl', 'hammer'] },
+    pullB: { n: 'Pull B', l: ['pullUp', 'deadlift', 'tbar', 'dbRow', 'bbCurl', 'cableCurl'] },
     legA: { n: 'Leg A', l: ['legPress', 'rdl', 'legCurl', 'legExt', 'calf', 'plank'] },
-    legB: { n: 'Leg B', l: ['goblet', 'rdl', 'lunge', 'hipThrust', 'seatedCalf', 'kneeRaise'] },
+    legB: { n: 'Leg B', l: ['goblet', 'lunge', 'legCurl', 'seatedCalf', 'kneeRaise', 'crunch'] },
     upper: { n: 'Upper campuran', l: ['bench', 'latPulldown', 'shoulderPress', 'row', 'curl', 'triPush'] },
+    chest: { n: 'Chest', l: ['bench', 'inclineDb', 'decline', 'fly', 'crossover', 'pushUp'] },
+    back: { n: 'Back', l: ['latPulldown', 'pullUp', 'deadlift', 'row', 'tbar', 'dbRow'] },
+    shoulders: { n: 'Shoulders', l: ['shoulderPress', 'latRaise', 'frontRaise', 'rearDelt', 'shrug'] },
+    legs: { n: 'Legs', l: ['squat', 'legPress', 'lunge', 'legExt', 'legCurl', 'calf'] },
+    arms: { n: 'Biceps + Triceps', l: ['bbCurl', 'curl', 'hammer', 'preacher', 'cableCurl', 'triPush', 'skull', 'overheadTri', 'cgbp'] },
+    abs: { n: 'Abs', l: ['crunch', 'legRaise', 'hangingLegRaise', 'plank', 'russianTwist'] },
     walk: { n: 'Jalan kaki + mobilitas', l: ['walk', 'mobility'] },
     family: { n: 'Aktivitas keluarga', l: ['family', 'mobility'] },
     rest: { n: 'Istirahat penuh', l: ['walk'] },
@@ -815,7 +841,39 @@
     3: { 1: 'pushA', 2: 'rest', 3: 'pullA', 4: 'rest', 5: 'legA', 6: 'walk', 0: 'rest' },
     4: { 1: 'pushA', 2: 'pullA', 3: 'rest', 4: 'legA', 5: 'upper', 6: 'walk', 0: 'rest' },
     6: { 1: 'pushA', 2: 'pullA', 3: 'legA', 4: 'pushB', 5: 'pullB', 6: 'legB', 0: 'rest' },
+    body: { 1: 'chest', 2: 'back', 3: 'shoulders', 4: 'legs', 5: 'arms', 6: 'abs', 0: 'rest' },
   };
+
+  // Potongan gambar dari poster "Exercise List" (img/exercise-poster.jpg, 1024×1536).
+  // Setiap panel berisi beberapa baris gerakan; tiap baris dipotong sesuai jenis gerakannya.
+  const PANELS = {
+    chest: { x: 16, y: 270, w: 342, h: 416, rows: 6 },
+    back: { x: 358, y: 270, w: 323, h: 416, rows: 6 },
+    legs: { x: 681, y: 270, w: 323, h: 416, rows: 6 },
+    shoulders: { x: 17, y: 783, w: 340, h: 330, rows: 5 },
+    biceps: { x: 357, y: 783, w: 324, h: 330, rows: 5 },
+    triceps: { x: 681, y: 783, w: 323, h: 330, rows: 5 },
+    abs: { x: 200, y: 1160, w: 148, h: 215, rows: 1 },
+  };
+
+  const PHOTO = {
+    bench: ['chest', 0], inclineDb: ['chest', 1], decline: ['chest', 2], fly: ['chest', 3], crossover: ['chest', 4], pushUp: ['chest', 5],
+    latPulldown: ['back', 0], pullUp: ['back', 1], deadlift: ['back', 2], row: ['back', 3], tbar: ['back', 4], dbRow: ['back', 5],
+    squat: ['legs', 0], legPress: ['legs', 1], lunge: ['legs', 2], legExt: ['legs', 3], legCurl: ['legs', 4], calf: ['legs', 5],
+    shoulderPress: ['shoulders', 0], latRaise: ['shoulders', 1], frontRaise: ['shoulders', 2], rearDelt: ['shoulders', 3], shrug: ['shoulders', 4],
+    bbCurl: ['biceps', 0], curl: ['biceps', 1], hammer: ['biceps', 2], preacher: ['biceps', 3], cableCurl: ['biceps', 4],
+    triPush: ['triceps', 0], skull: ['triceps', 1], dips: ['triceps', 2], overheadTri: ['triceps', 3], cgbp: ['triceps', 4],
+    crunch: ['abs', 0], legRaise: ['abs', 0], hangingLegRaise: ['abs', 0], plank: ['abs', 0], russianTwist: ['abs', 0],
+  };
+
+  function shotStyle(id) {
+    const at = PHOTO[id];
+    if (!at) return '';
+    const p = PANELS[at[0]];
+    const W = 1024, H = 1536;
+    const x = p.x, y = p.y + at[1] * p.h / p.rows, w = p.w, h = p.h / p.rows;    const bx = x / W * 100, by = y / H * 100, bw = w / W * 100, bh = h / H * 100;
+    return `background-size:${(10000 / bw).toFixed(2)}% ${(10000 / bh).toFixed(2)}%;background-position:${(bx / (100 - bw) * 100).toFixed(2)}% ${(by / (100 - bh) * 100).toFixed(2)}%;aspect-ratio:${w.toFixed(0)} / ${h.toFixed(0)}`;
+  }
 
   const GYM_ART = {
     pushH: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><rect x="10" y="46" width="76" height="6" rx="3" fill="#F97316" opacity=".35"/><circle cx="26" cy="40" r="5" fill="currentColor"/><path class="fig" d="M32 42h30"/><path class="fig" d="M38 42V26M54 42V26"/><path class="equip" d="M32 14h28"/><path class="fig" d="M62 42h18"/></svg>`,
@@ -909,7 +967,7 @@
 
   function gymFreq() {
     const f = (db.gym || {}).freq;
-    return [3, 4, 6].includes(f) ? f : 3;
+    return f === 'body' || [3, 4, 6].includes(f) ? f : 3;
   }
 
   function sessionFor(d) {
@@ -929,7 +987,7 @@
         </div>
         <span class="exchev">${open ? '▴' : '▾'}</span>
       </div>
-      ${open ? `<div class="exdetail">${GYM_ART[e[3]] || ''}<p class="muted">${e[4]}</p></div>` : ''}`;
+      ${open ? `<div class="exdetail">${shotStyle(id) ? `<div class="shot" style="${shotStyle(id)}"></div>` : (GYM_ART[e[3]] || '')}<p class="muted">${e[4]}</p></div>` : ''}`;
   }
 
   function gymCard(d) {
@@ -939,9 +997,9 @@
     const freq = gymFreq();
     return `<section class="card">
       <div class="whead"><div><h3>Program gym · ${s.n}</h3><p class="muted">${done} dari ${s.l.length} latihan selesai</p></div><b class="wpct">${done}/${s.l.length}</b></div>
-      <div class="freqpills">${[3, 4, 6].map(f => `<button class="pill ${freq === f ? 'on' : ''}" data-act="gfreq" data-f="${f}">${f}×/minggu</button>`).join('')}</div>
+      <div class="freqpills">${[[3, '3×/minggu'], [4, '4×/minggu'], [6, '6×/minggu'], ['body', 'Per bagian']].map(([v, l]) => `<button class="pill ${freq === v ? 'on' : ''}" data-act="gfreq" data-f="${v}">${l}</button>`).join('')}</div>
       ${s.l.map(id => exRow(id, d, chk)).join('')}
-      <p class="muted">3×: Push–Pull–Leg. 4×: Push–Pull–Leg–Upper campuran. 6×: Push–Pull–Leg dua kali. Ketuk nama latihan untuk melihat gambar gerakan dan cara melakukannya.</p>
+      <p class="muted">${freq === 'body' ? 'Per bagian: Senin Chest, Selasa Back, Rabu Shoulders, Kamis Legs, Jumat Biceps + Triceps, Sabtu Abs, Minggu istirahat.' : 'Ketuk nama latihan untuk melihat gambar dari poster dan cara melakukannya.'}</p>
     </section>`;
   }
 
@@ -949,7 +1007,7 @@
     db.gym = { ...(db.gym || {}), freq: f };
     save();
     render();
-    toast(`Program gym ${f}× per minggu`);
+    toast(f === 'body' ? 'Program gym per bagian tubuh' : `Program gym ${f}× per minggu`);
   }
 
   function toggleEx(id, d) {
@@ -1596,7 +1654,7 @@
       case 'tick': return toggleSched(d.k, d.d);
       case 'xopen': return toggleExOpen(d.x);
       case 'xtick': return toggleEx(d.x, d.d);
-      case 'gfreq': return setGymFreq(Number(d.f));
+      case 'gfreq': return setGymFreq(d.f === 'body' ? 'body' : Number(d.f));
       case 'menuAdd': return addMenu(Number(d.i));
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);

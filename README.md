@@ -10,7 +10,7 @@ Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat g
 - Catatan air minum harian: target 33 ml per kg berat badan (pedoman 30–35 ml/kg) ditambah bonus aktivitas, dan minuman tanpa kalori seperti teh atau kopi tanpa gula, americano dan long black ikut dihitung
 - Timer puasa IF (16:8, 18:6, 20:4, 14:10) dengan hitungan mundur, jendela makan, fase puasa (pasca-absorpsi, pembakaran lemak, ketosis, autofagi), ucapan selamat saat jendela makan dibuka, rangkuman kalori kemarin dengan kutipan penyemangat, dan tombol batalkan program
 - Catatan berat badan, progres ke target berat, dan grafik
-- Halaman Jadwal: agenda harian 04.30–21.00 (jalan cepat, makan, gym, tidur) dan program gym Push–Pull–Leg yang bisa dipilih 3, 4 atau 6 kali seminggu, dengan detail gerakan dan gambar contoh yang muncul saat diketuk
+- Halaman Jadwal: agenda harian 04.30–21.00 dan program gym Push–Pull–Leg (3, 4 atau 6 kali seminggu) atau per bagian tubuh (Chest, Back, Shoulders, Legs, Biceps + Triceps, Abs) mengikuti poster latihan; gambar gerakan dari poster muncul saat nama latihan diketuk
 - Saran menu harian yang menyesuaikan sisa target kalori dan kebiasaan makanan yang sudah dicatat
 - Bisa dipasang ke Layar Utama iPhone (PWA)
 
