@@ -64,6 +64,14 @@
     ['Es teh manis', 25, 0, 0, 6, 0, '1 gelas', 250],
     ['Kopi susu gula', 60, 1, 2, 9, 0, '1 gelas', 200],
     ['Jus jeruk tanpa gula', 45, 0.7, 0.2, 10, 0.2, '1 gelas', 200],
+    ['Burger daging', 250, 13, 12, 25, 1.5, '1 buah', 200],
+    ['Pizza keju', 266, 11, 10, 33, 2.3, '1 slice', 107],
+    ['Cendol', 150, 1.5, 7, 20, 0.5, '1 mangkuk', 300],
+    ['Kopi susu caramel macchiato', 75, 2.5, 3, 10, 0, '1 gelas', 350],
+    ['Mie ayam', 130, 7, 4.5, 17, 1, '1 porsi', 350],
+    ['Bakso sapi', 200, 14, 11, 9, 0.5, '5 butir', 100],
+    ['Bakwan sayur goreng', 300, 5, 18, 30, 3, '1 buah', 40],
+    ['Bakwan kawi', 300, 5, 18, 30, 3, '1 porsi', 60],
     ['Air putih', 0, 0, 0, 0, 0, '1 gelas', 250],
   ];
 
