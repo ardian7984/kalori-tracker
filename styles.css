@@ -334,6 +334,9 @@ input[type=file] { padding: 8px; }
 .ifphase small { display: block; color: rgba(255, 255, 255, .8); font-size: 12px; }
 .ifcheer { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
 .ifcard .ghost { background: rgba(255, 255, 255, .16); color: #fff; margin-top: 12px; }
+.ifcard .ghost.danger { color: #FECDD3; }
+.ifacts { display: flex; gap: 8px; margin-top: 12px; }
+.ifacts .ghost { flex: 1; margin-top: 0; }
 .recap { border-left: 6px solid var(--brand); }
 .recap.ok { border-left-color: #10B981; }
 .recap .quote { font-size: 16px; font-style: italic; margin: 8px 0 4px; }

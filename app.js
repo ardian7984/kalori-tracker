@@ -618,7 +618,10 @@
       </div>
       <div class="ifphase"><span id="ifIcon">${ph[2]}</span><div><b id="ifPhase">${ifNowLabel(st)}</b><small id="ifDesc">${ph[3]}</small></div></div>
       <p class="ifcheer" id="ifCheer">${cheer}</p>
-      <button class="ghost full" data-act="if">Lihat fase & atur</button>
+      <div class="ifacts">
+        <button class="ghost" data-act="if">Lihat fase & atur</button>
+        <button class="ghost danger" data-act="ifOff">Batalkan</button>
+      </div>
     </section>`;
   }
 
@@ -667,9 +670,20 @@
         <label>Jam mulai puasa<input type="time" name="start" value="${s.start}"></label>
         <button class="btn full" type="submit">Simpan timer</button>
       </form>
+      ${s.on ? '<button class="ghost danger full" data-act="ifOff">Batalkan program IF</button>' : ''}
       <h3>Fase puasa</h3>
       ${rows}
       <p class="muted">Fase dirangkum dari Healthline (3–18 jam), Acetrack (autofagi 16–18 jam) dan Dr. Alexis Shields (pembakaran lemak dan autofagi 16–24 jam). Bukan saran medis; hentikan puasa bila lemas atau pusing.</p>`;
+  }
+
+  function ifOff() {
+    if (!ifCfg().on) return;
+    if (!confirm('Batalkan program puasa IF? Polanya disimpan, jadi nanti bisa diaktifkan lagi.')) return;
+    db.if = { ...ifCfg(), on: false, recap: '', done: '' };
+    save();
+    closeSheet();
+    render();
+    toast('Program IF dibatalkan');
   }
 
   function saveIf(f) {
@@ -1221,6 +1235,7 @@
       case 'water': return addWater(Number(d.ml), d.n);
       case 'delWater': return delWater();
       case 'if': return openIf();
+      case 'ifOff': return ifOff();
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
         save();
