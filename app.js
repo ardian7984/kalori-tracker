@@ -41,9 +41,12 @@
     ['Ayam goreng tepung', 260, 18, 16, 12, 0.6, '1 potong', 100],
     ['Ayam bakar tanpa kulit', 165, 31, 3.6, 0, 0, '1 potong', 100],
     ['Ayam dada rebus', 165, 31, 3.6, 0, 0, '1 potong', 100],
+    ['Ayam dada bakar tanpa kulit', 170, 30, 3.8, 1.2, 0, '1 potong', 100],
+    ['Ayam dada goreng', 237, 27, 14, 0.6, 0, '1 potong', 100],
     ['Telur goreng', 196, 13.6, 15.3, 0.8, 0, '1 butir', 50],
     ['Telur rebus', 155, 12.6, 10.6, 1.1, 0, '1 butir', 50],
     ['Tempe goreng', 200, 19, 12, 10, 1.5, '1 potong', 25],
+    ['Oseng tempe', 200, 15.4, 13, 7.2, 2.5, '1 porsi', 100],
     ['Tahu goreng', 180, 12, 12, 6, 0.5, '1 potong', 50],
     ['Ikan lele goreng', 200, 19, 11, 5, 0, '1 ekor', 100],
     ['Sayur bayam rebus', 23, 2.9, 0.4, 3.6, 2.2, '1 mangkuk', 100],
@@ -632,6 +635,24 @@
       <div id="katList"></div>`;
   }
 
+  function macroCard() {
+    if (!db.profile) return '';
+    const t = calc(db.profile);
+    const s = sumItems((db.days[ymd(new Date())] || []).flatMap(m => m.items));
+    const rows = [
+      ['Protein', s.protein, t.protein, '#3B82F6'],
+      ['Karbohidrat', s.carbs, t.carbs, '#F59E0B'],
+      ['Lemak', s.fat, t.fat, '#EC4899'],
+      ['Serat', s.fiber, t.fiber, '#10B981'],
+    ];
+    return `<section class="card">
+      <h3>Makro hari ini</h3>
+      ${rows.map(([l, v, g, c]) => `<div class="mrow2"><span>${l}</span><span class="muted">${r1(v)} / ${fmt(g)} g</span></div>
+        <div class="bar" style="margin:6px 0 10px"><i style="width:${Math.min(100, g ? v / g * 100 : 0).toFixed(1)}%;background:${c}"></i></div>`).join('')}
+      <p class="muted">Target makro dari profil: protein 1,6 g per kg berat, lemak 25% kalori, karbohidrat dari sisa kalori, serat 14 g per 1.000 kkal.</p>
+    </section>`;
+  }
+
   function viewStats() {
     const today = ymd(new Date());
     const days = [6, 5, 4, 3, 2, 1, 0].map(n => shiftDay(today, -n));
@@ -656,6 +677,7 @@
         <svg class="chart" viewBox="0 0 ${W} ${H}">${tline}${bars}</svg>
         ${db.profile ? '' : '<p class="muted">Isi profil untuk melihat garis target.</p>'}
       </section>
+      ${macroCard()}
       ${weightBlock()}`;
   }
 
