@@ -350,11 +350,22 @@
     return `<div class="mrow"><span>${label}</span><div class="bar" style="margin:0"><i style="width:${p}%"></i></div><span class="muted">${fmt(v)} / ${fmt(t)} g</span></div>`;
   }
 
+  const EMO = [
+    [/nasi/i, '🍚'], [/mie|mi /i, '🍜'], [/ayam/i, '🍗'], [/burger/i, '🍔'], [/pizza/i, '🍕'],
+    [/bakso|soto|bubur/i, '🍲'], [/kopi|teh|jus|cendol|susu|es /i, '🥤'], [/pisang|apel|jeruk|pepaya|alpukat/i, '🍎'],
+    [/sayur|kangkung|bayam|gado/i, '🥬'], [/donat|roti|kue|bakwan/i, '🍩'],
+  ];
+  const mealEmoji = items => {
+    const names = items.map(i => i.name).join(' ');
+    const hit = EMO.find(([re]) => re.test(names));
+    return hit ? hit[1] : '🍽️';
+  };
+
   function mealCard(m) {
     const kcal = sumItems(m.items).kcal;
     const names = m.items.map(i => esc(i.name)).join(', ');
     return `<article class="meal">
-      ${m.thumb ? `<img src="${m.thumb}" alt="">` : '<div class="thumb">🍽️</div>'}
+      ${m.thumb ? `<img src="${m.thumb}" alt="">` : `<div class="thumb">${mealEmoji(m.items)}</div>`}
       <div class="meal-body">
         <b>${names}</b>
         <div class="muted">${m.time} · ${fmt(kcal)} kkal</div>
@@ -394,7 +405,7 @@
       </section>
       <button class="btn full" data-act="add">📸 Tambah makanan dari foto</button>
       <h3>Makanan hari ini</h3>
-      ${meals.length ? meals.map(mealCard).join('') : '<p class="muted">Belum ada makanan tercatat.</p>'}`;
+      ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><div class="emo">🥗</div><p><b>Belum ada makanan tercatat</b></p><p class="muted">Foto makananmu, AI bantu hitung kalorinya.</p></section>'}`;
   }
 
   function chart(pts, tgt) {

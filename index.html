@@ -9,20 +9,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kalori">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=5">
   <script>
     window.addEventListener('error', function (e) {
       var v = document.getElementById('view');
       if (v) v.innerHTML = '<section class="card"><p>Aplikasi gagal dimuat: ' + e.message + '</p><p class="muted">Tutup tab lalu buka lagi, atau hapus ikon lama di Layar Utama dan pasang ulang.</p></section>';
     });
   </script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
   <header class="top">
     <div class="brand">
-      <span class="logo">🍴</span>
+      <span class="logo">🥗</span>
       <div>
         <h1>Kalori Tracker</h1>
         <small id="subtitle">Makan sehat, hidup ceria</small>
@@ -50,6 +50,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
