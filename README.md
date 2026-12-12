@@ -8,6 +8,7 @@ Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat g
 - Analisis foto makanan dengan AI (Google Gemini atau Anthropic Claude), hasilnya bisa diedit sebelum disimpan
 - Catatan makanan per hari, dengan navigasi tanggal
 - Catatan air minum harian: target 33 ml per kg berat badan (pedoman 30–35 ml/kg) ditambah bonus aktivitas, dan minuman tanpa kalori seperti teh atau kopi tanpa gula, americano dan long black ikut dihitung
+- Timer puasa IF (16:8, 18:6, 20:4, 14:10) dengan hitungan mundur, jendela makan, fase puasa (pasca-absorpsi, pembakaran lemak, ketosis, autofagi), ucapan selamat saat jendela makan dibuka, dan rangkuman kalori kemarin dengan kutipan penyemangat
 - Catatan berat badan, progres ke target berat, dan grafik
 - Bisa dipasang ke Layar Utama iPhone (PWA)
 

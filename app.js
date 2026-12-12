@@ -98,11 +98,14 @@
   };
   const slotNow = () => slotOf({ time: nowTime() });
 
+  const IF_DEFAULT = { on: false, plan: '16:8', start: '20:00', recap: '', done: '' };
+
   const base = () => ({
     profile: null,
     days: {},
     weights: [],
     water: {},
+    if: { ...IF_DEFAULT },
     ai: { provider: 'gemini', model: PROVIDERS.gemini.model, key: '' },
   });
 
@@ -432,6 +435,9 @@
           <span class="hp">${dot('#EC4899')}Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span>
         </div>
       </section>
+      ${dayRecap()}
+      ${ifDone()}
+      ${ifCard()}
       ${waterCard()}
       <h3>Waktu makan</h3>
       <div class="slots">${SLOTS.map(([n, e]) => `<button class="slot" data-act="slot" data-s="${n}"><span class="sicon">${e}</span><small>${n}</small></button>`).join('')}</div>
@@ -500,6 +506,219 @@
     save();
     render();
     toast(last ? `${last.name} ${fmt(last.ml)} ml dibatalkan` : 'Tidak ada catatan air');
+  }
+
+  // ---------- Intermittent fasting ----------
+  // Fase puasa dirangkum dari Healthline (3–18 jam), Acetrack (autofagi 16–18 jam)
+  // dan Dr. Alexis Shields (pembakaran lemak dan autofagi 16–24 jam).
+  const IF_PLANS = [
+    ['16:8', 16, '16 jam puasa, 8 jam jendela makan'],
+    ['18:6', 18, '18 jam puasa, 6 jam jendela makan'],
+    ['20:4', 20, '20 jam puasa, 4 jam jendela makan'],
+    ['14:10', 14, '14 jam puasa, 10 jam jendela makan'],
+  ];
+  const IF_PHASES = [
+    [0, 'Kenyang', '🍽️', 'Tubuh memakai energi dari makanan, insulin masih tinggi.'],
+    [4, 'Pasca-absorpsi', '🫀', 'Gula darah turun, tubuh memakai cadangan glikogen.'],
+    [12, 'Bakar lemak', '🔥', 'Glikogen menipis, tubuh mulai membakar lemak.'],
+    [16, 'Ketosis', '⚡', 'Keton naik dan lemak jadi bahan bakar; lapar biasanya mereda.'],
+    [18, 'Autofagi', '✨', 'Sel mendaur ulang bagian yang rusak, meningkat setelah 18–24 jam.'],
+  ];
+  const IF_CHEER = [
+    'Tarik napas pelan, tubuh sedang berbenah 🌱',
+    'Sedikit lapar itu biasa, kamu sedang melatih disiplin 💪',
+    'Air putih dulu, lalu lanjutkan harimu 💧',
+    'Kamu lebih kuat dari godaan sore ini 🌤️',
+    'Satu jam lagi, tetap tenang ya 🌙',
+    'Tubuhmu berterima kasih untuk istirahat ini ✨',
+  ];
+  const IF_QUOTES = [
+    ['Puasa adalah cara paling sederhana dan paling pasti untuk memaksa tubuh membakar gula.', 'Jason Fung, The Diabetes Code'],
+    ['Puasa adalah cara tercepat dan paling efisien untuk menurunkan insulin.', 'Jason Fung'],
+    ['Stay hard!', 'David Goggins'],
+    ["Delay, don't deny.", 'Gin Stephens, Delay, Don’t Deny'],
+    ['Motivasi datang dan pergi, disiplin yang tinggal. Pilih disiplin.', 'semangat ala David Goggins'],
+  ];
+
+  function ifCfg() {
+    return { ...IF_DEFAULT, ...(db.if || {}) };
+  }
+
+  function ifPlanOf(key) {
+    return IF_PLANS.find(p => p[0] === key) || IF_PLANS[0];
+  }
+
+  const hhmm = d => d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+  const dur = ms => {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+  };
+
+  function ifPhaseOf(hours) {
+    let ph = IF_PHASES[0];
+    for (const p of IF_PHASES) if (hours >= p[0]) ph = p;
+    return ph;
+  }
+
+  function ifState(now = new Date()) {
+    const s = ifCfg();
+    const plan = ifPlanOf(s.plan);
+    const [h, m] = s.start.split(':').map(Number);
+    const anchor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h || 20, m || 0, 0, 0);
+    const start = now < anchor ? new Date(anchor.getTime() - 864e5) : anchor;
+    const fastEnd = new Date(start.getTime() + plan[1] * 36e5);
+    const eatEnd = new Date(start.getTime() + 864e5);
+    const fasting = now < fastEnd;
+    return {
+      fasting, plan, start, fastEnd, eatEnd,
+      left: fasting ? fastEnd - now : eatEnd - now,
+      pct: fasting ? (now - start) / (fastEnd - start) : (now - fastEnd) / (eatEnd - fastEnd),
+      fastHours: (now - start) / 36e5,
+    };
+  }
+
+  function ifCheer() {
+    return IF_CHEER[(parseYmd(ymd(new Date())).getDate() + new Date().getHours()) % IF_CHEER.length];
+  }
+
+  function ifCard() {
+    const s = ifCfg();
+    if (!s.on) {
+      return `<section class="card">
+        <div class="whead"><div><h3>Puasa IF 🌙</h3><p class="muted">Timer puasa, jendela makan, dan fase pembakaran lemak.</p></div></div>
+        <button class="btn full" data-act="if">Atur timer puasa</button>
+      </section>`;
+    }
+    const st = ifState();
+    const ph = st.fasting ? ifPhaseOf(st.fastHours) : IF_PHASES[0];
+    const C = 2 * Math.PI * 40;
+    const cheer = st.fasting ? ifCheer() : 'Jendela makan dibuka, selamat makan! 🎉';
+    return `<section class="ifcard ${st.fasting ? 'fast' : 'eat'}" id="ifCard">
+      <div class="ifhead">
+        <div><p>${st.fasting ? 'Sedang puasa' : 'Jendela makan'}</p><b>${st.plan[0]} · ${st.plan[2]}</b></div>
+        <span class="ifpill">${st.fasting ? '🌙 Puasa' : '🍽️ Makan'}</span>
+      </div>
+      <div class="ifmain">
+        <div>
+          <b id="ifTimer">${dur(st.left)}</b>
+          <small id="ifSub">${st.fasting ? 'Sisa waktu puasa' : 'Sisa jendela makan'}</small>
+          <small id="ifWin">${st.fasting ? `Jendela makan ${hhmm(st.fastEnd)}–${hhmm(st.eatEnd)}` : `Puasa berikutnya ${hhmm(st.eatEnd)}`}</small>
+        </div>
+        <div class="ifring">
+          <svg viewBox="0 0 100 100"><circle class="rtrack" cx="50" cy="50" r="40"/><circle class="rfill" id="ifRing" cx="50" cy="50" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - st.pct)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
+          <b id="ifPct">${Math.round(st.pct * 100)}%</b>
+        </div>
+      </div>
+      <div class="ifphase"><span id="ifIcon">${ph[2]}</span><div><b id="ifPhase">${ph[1]} · jam ${Math.floor(st.fastHours)}</b><small id="ifDesc">${ph[3]}</small></div></div>
+      <p class="ifcheer" id="ifCheer">${cheer}</p>
+      <button class="ghost full" data-act="if">Lihat fase & atur</button>
+    </section>`;
+  }
+
+  function ifDone() {
+    const s = ifCfg();
+    if (!s.on) return '';
+    const st = ifState();
+    if (st.fasting || s.done === ymd(st.start)) return '';
+    db.if = { ...s, done: ymd(st.start) };
+    save();
+    return `<section class="card recap ok"><h3>🎉 Selamat, puasa selesai!</h3>
+      <p class="muted">Kamu berhasil puasa ${st.plan[0].split(':')[0]} jam. Jendela makan dibuka ${hhmm(st.fastEnd)}–${hhmm(st.eatEnd)}.</p>
+      <p class="quote">“Stay hard!”</p><p class="muted">— David Goggins</p></section>`;
+  }
+
+  function dayRecap() {
+    const s = ifCfg();
+    const prev = shiftDay(ymd(new Date()), -1);
+    if (!db.profile || s.recap === prev) return '';
+    const k = sumItems((db.days[prev] || []).flatMap(m => m.items)).kcal;
+    if (!k) return '';
+    db.if = { ...s, recap: prev };
+    save();
+    const t = calc(db.profile).kcal;
+    const ok = k <= t;
+    const [q, who] = IF_QUOTES[(parseYmd(prev).getDate()) % IF_QUOTES.length];
+    return `<section class="card recap ${ok ? 'ok' : ''}">
+      <h3>${ok ? '🎉 Kalori kemarin tepat!' : '💪 Kemarin sedikit lebih'}</h3>
+      <p class="muted">${shortDate(prev)}: ${fmt(k)} kkal dari target ${fmt(t)} kkal${ok ? ', sesuai target' : ', mulai lagi hari ini'}.</p>
+      <p class="quote">“${q}”</p><p class="muted">— ${who}</p>
+    </section>`;
+  }
+
+  function renderIfSheet() {
+    const s = ifCfg();
+    const st = ifState();
+    const rows = IF_PHASES.map(([h, name, icon, desc]) => {
+      const at = new Date(st.start.getTime() + h * 36e5);
+      const done = st.fastHours >= h;
+      return `<div class="phase ${done ? 'on' : ''}"><span>${hhmm(at)}</span><b>${icon} ${name} · jam ${h}</b><p class="muted">${desc}</p></div>`;
+    }).join('');
+    $('#sheetBody').innerHTML = `
+      <form id="ifForm">
+        <label class="switch"><span>Aktifkan timer puasa IF</span><input type="checkbox" name="on" ${s.on ? 'checked' : ''}></label>
+        <label>Pola<select name="plan">${IF_PLANS.map(p => `<option value="${p[0]}" ${p[0] === s.plan ? 'selected' : ''}>${p[0]} — ${p[2]}</option>`).join('')}</select></label>
+        <label>Jam mulai puasa<input type="time" name="start" value="${s.start}"></label>
+        <button class="btn full" type="submit">Simpan timer</button>
+      </form>
+      <h3>Fase puasa</h3>
+      ${rows}
+      <p class="muted">Fase dirangkum dari Healthline (3–18 jam), Acetrack (autofagi 16–18 jam) dan Dr. Alexis Shields (pembakaran lemak dan autofagi 16–24 jam). Bukan saran medis; hentikan puasa bila lemas atau pusing.</p>`;
+  }
+
+  function saveIf(f) {
+    const d = new FormData(f);
+    db.if = { ...ifCfg(), on: d.get('on') === 'on', plan: d.get('plan'), start: d.get('start') || '20:00', done: '' };
+    save();
+    closeSheet();
+    render();
+    toast(db.if.on ? 'Timer puasa IF aktif' : 'Timer puasa IF dimatikan');
+  }
+
+  let ifTicker = null;
+  let ifLastFast = null;
+
+  function stopIfTick() {
+    if (ifTicker) clearInterval(ifTicker);
+    ifTicker = null;
+  }
+
+  function paintIf(st) {
+    const t = $('#ifTimer');
+    if (!t) return stopIfTick();
+    const ph = st.fasting ? ifPhaseOf(st.fastHours) : IF_PHASES[0];
+    t.textContent = dur(st.left);
+    const C = 2 * Math.PI * 40;
+    const ring = $('#ifRing');
+    if (ring) ring.setAttribute('stroke-dashoffset', (C * (1 - st.pct)).toFixed(1));
+    const pct = $('#ifPct');
+    if (pct) pct.textContent = `${Math.round(st.pct * 100)}%`;
+    const phEl = $('#ifPhase');
+    if (phEl) phEl.textContent = `${ph[1]} · jam ${Math.floor(st.fastHours)}`;
+    const ico = $('#ifIcon');
+    if (ico) ico.textContent = ph[2];
+    const desc = $('#ifDesc');
+    if (desc) desc.textContent = ph[3];
+    const win = $('#ifWin');
+    if (win) win.textContent = st.fasting ? `Jendela makan ${hhmm(st.fastEnd)}–${hhmm(st.eatEnd)}` : `Puasa berikutnya ${hhmm(st.eatEnd)}`;
+    const sub = $('#ifSub');
+    if (sub) sub.textContent = st.fasting ? 'Sisa waktu puasa' : 'Sisa jendela makan';
+  }
+
+  function startIfTick() {
+    stopIfTick();
+    ifLastFast = ifState().fasting;
+    ifTicker = setInterval(() => {
+      const st = ifState();
+      if (st.fasting !== ifLastFast) {
+        ifLastFast = st.fasting;
+        if (!st.fasting) toast('🎉 Selamat! Jendela puasa selesai. Selamat makan!');
+        return render();
+      }
+      paintIf(st);
+    }, 1000);
+    paintIf(ifState());
   }
 
   function chart(pts, tgt) {
@@ -766,6 +985,8 @@
     const view = { today: viewToday, stats: viewStats, katalog: viewKatalog, journal: viewJournal, profile: viewProfile }[tab]();
     $('#view').innerHTML = view;
     if (tab === 'katalog') paintKat(katBase(katQ));
+    stopIfTick();
+    if (tab === 'today' && db.profile && ifCfg().on) startIfTick();
   }
 
   // ---------- Sheet (add / edit a meal) ----------
@@ -778,6 +999,11 @@
   function closeSheet() {
     $('#sheet').classList.add('hidden');
     sh = null;
+  }
+
+  function openIf() {
+    openSheet('Timer puasa IF');
+    renderIfSheet();
   }
 
   function openAdd(slot) {
@@ -989,6 +1215,7 @@
       case 'saveMeal': return saveMeal();
       case 'water': return addWater(Number(d.ml), d.n);
       case 'delWater': return delWater();
+      case 'if': return openIf();
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
         save();
@@ -1002,6 +1229,7 @@
     if (e.target.id === 'profForm') saveProfile(e.target);
     else if (e.target.id === 'weightForm') logWeight(e.target);
     else if (e.target.id === 'aiForm') saveAi(e.target);
+    else if (e.target.id === 'ifForm') saveIf(e.target);
   });
 
   document.addEventListener('input', e => {
