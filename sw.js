@@ -1,5 +1,5 @@
-const CACHE = 'kalori-v6';
-const SHELL = ['./', './index.html', './styles.css?v=6', './app.js?v=6', './bg.svg', './manifest.webmanifest'];
+const CACHE = 'kalori-v7';
+const SHELL = ['./', './index.html', './styles.css?v=7', './app.js?v=7', './bg.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,11 +14,12 @@ self.addEventListener('activate', e => {
 });
 
 // Network first, falling back to the cache when offline. External requests (AI APIs) are not touched.
+// no-cache makes the browser check the server instead of reusing a stale copy from its HTTP cache.
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
