@@ -106,6 +106,7 @@
     weights: [],
     water: {},
     if: { ...IF_DEFAULT },
+    sched: {},
     ai: { provider: 'gemini', model: PROVIDERS.gemini.model, key: '' },
   });
 
@@ -438,6 +439,7 @@
       ${dayRecap()}
       ${ifDone()}
       ${ifCard()}
+      ${schedCard()}
       ${waterCard()}
       <h3>Waktu makan</h3>
       <div class="slots">${SLOTS.map(([n, e]) => `<button class="slot" data-act="slot" data-s="${n}"><span class="sicon">${e}</span><small>${n}</small></button>`).join('')}</div>
@@ -740,6 +742,187 @@
     paintIf(ifState());
   }
 
+  // ---------- Jadwal harian & program gym ----------
+  const DAY_PLAN = [
+    ['0430', '04.30', 'Bangun & minum 500 ml air', '🌅'],
+    ['0500', '05.00–05.40', 'Jalan cepat 30–40 menit', '🚶', 'Bila hujan: kopi hitam tanpa gula, 2 telur rebus/dadar, stretching 10–15 menit.'],
+    ['0540', '05.40–05.50', 'Pendinginan & stretching', '🧘'],
+    ['0600', '06.00', 'Mandi', '🚿'],
+    ['0630', '06.30', 'Antar anak & absen', '🚗'],
+    ['0715', '07.15–08.00', 'Pulang, santai atau power nap maks 20 menit', '🏠', 'Hindari tidur lama di pagi hari.'],
+    ['0815', '08.15', 'Berangkat kerja', '🏢'],
+    ['1000', '10.00–10.30', 'Pulang kerja & snack pagi', '🍎', 'Apel/pir + telur rebus, Greek yogurt tanpa gula, atau pisang + segenggam kacang. Hindari gorengan dan makanan manis.'],
+    ['1200', '12.00', 'Jemput anak', '🚗'],
+    ['1215', '12.15', 'Makan siang', '🍚', 'Nasi 100–150 g, ayam/ikan, tempe/tahu, sayur banyak.'],
+    ['1315', '13.15', 'Berangkat ke kantor', '🏢'],
+    ['1345', '13.45–14.00', 'Pulang', '🏠'],
+    ['1400', '14.00', 'Bila lapar: whey protein, 2 telur, atau dada ayam', '🥚'],
+    ['1500', '15.00–15.45', 'Gym', '🏋️', 'RPE 7–8, jangan sampai gagal di setiap set.'],
+    ['1600', '16.00', 'Makan sore', '🍽️', 'Protein, sayur, nasi secukupnya.'],
+    ['1830', '18.30–19.00', 'Bila masih lapar: telur, tempe, tahu, yogurt, buah', '🌙'],
+    ['2030', '20.30', 'Stop scrolling HP & siapkan tidur', '📵'],
+    ['2100', '21.00', 'Tidur (target 7,5 jam)', '😴'],
+  ];
+  const GYM = {
+    1: ['Upper A', [
+      ['Bench Press / DB Bench Press', '3×8–10'],
+      ['Incline DB Press', '3×10–12'],
+      ['Lat Pulldown', '3×10–12'],
+      ['Seated Cable Row', '3×10–12'],
+      ['Shoulder Press', '2×10–12'],
+      ['Triceps Pushdown', '2×12–15'],
+      ['Dumbbell Curl', '2×12–15'],
+    ]],
+    2: ['Lower A', [
+      ['Leg Press', '3×10–12'],
+      ['Romanian Deadlift', '3×10'],
+      ['Leg Curl', '3×12'],
+      ['Leg Extension', '2×12'],
+      ['Standing Calf Raise', '3×15'],
+      ['Plank', '3×30–45 detik'],
+    ]],
+    3: ['Hari pemulihan', [
+      ['Jalan kaki', '30–40 menit'],
+      ['Stretching', '10–15 menit'],
+    ]],
+    4: ['Upper B', [
+      ['Assisted Pull Up / Lat Pulldown', '3×10'],
+      ['Chest Press Machine', '3×10'],
+      ['Seated Row', '3×10'],
+      ['Incline Chest Press', '2×12'],
+      ['Lateral Raise', '3×15'],
+      ['Face Pull', '2×15'],
+      ['Hammer Curl', '2×12'],
+      ['Overhead Triceps Extension', '2×12'],
+    ]],
+    5: ['Lower B', [
+      ['Goblet Squat', '3×10'],
+      ['Romanian Deadlift', '3×10'],
+      ['Walking Lunge / Split Squat', '2×10 per kaki'],
+      ['Hip Thrust', '3×12'],
+      ['Seated Calf Raise', '3×15'],
+      ['Hanging Knee Raise / Reverse Crunch', '3×12'],
+    ]],
+    6: ['Hari ringan', [
+      ['Jalan santai', '30 menit'],
+      ['Mobilitas', '10 menit'],
+      ['Aktivitas bersama keluarga', 'santai'],
+    ]],
+    0: ['Istirahat penuh', [
+      ['Tidur cukup', '7–8 jam'],
+      ['Jalan santai bila mau', 'ringan'],
+    ]],
+  };
+  const HEALTH_TIPS = [
+    'Jalan kaki setiap pagi.',
+    'Gym 4 kali seminggu (Upper–Lower–Upper–Lower).',
+    'Protein di setiap waktu makan.',
+    'Minum air putih minimal 2,5–3 liter per hari.',
+    'Jangan langsung tidur setelah makan.',
+    'Batasi kopi instan manis; pilih kopi hitam tanpa gula.',
+    'Tidur 21.00–04.30, sekitar 7,5 jam.',
+  ];
+
+  const minsOf = k => Number(k.slice(0, 2)) * 60 + Number(k.slice(2));
+  const nowMins = () => {
+    const n = new Date();
+    return n.getHours() * 60 + n.getMinutes();
+  };
+
+  function schedOf(d) {
+    return (db.sched && db.sched[d]) || {};
+  }
+
+  function saveSched(d, chk) {
+    db.sched ||= {};
+    if (Object.keys(chk).length) db.sched[d] = chk;
+    else delete db.sched[d];
+    save();
+  }
+
+  function toggleSched(key, d) {
+    const chk = { ...schedOf(d) };
+    if (chk[key]) delete chk[key];
+    else chk[key] = true;
+    saveSched(d, chk);
+    render();
+  }
+
+  function planStats(d) {
+    const chk = schedOf(d);
+    const done = DAY_PLAN.filter(p => chk[p[0]]).length;
+    const next = DAY_PLAN.find(p => !chk[p[0]]);
+    return { chk, done, next, pct: Math.round(done / DAY_PLAN.length * 100) };
+  }
+
+  function schedCard() {
+    const d = ymd(new Date());
+    const { done, next, pct } = planStats(d);
+    const g = GYM[new Date().getDay()];
+    return `<section class="card schedcard" data-tab="jadwal" role="button" tabindex="0">
+      <div class="whead"><div><h3>Jadwal hari ini 📅</h3>
+        <p class="muted">${next ? `Berikutnya ${next[1]} · ${next[2]}` : 'Semua agenda selesai, mantap! 🎉'}</p>
+        <p class="muted">Gym hari ini: ${g[0]} · ${g[1].length} latihan</p></div>
+        <b class="wpct">${done}/${DAY_PLAN.length}</b></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </section>`;
+  }
+
+  function viewJadwal() {
+    const isToday = day === ymd(new Date());
+    const { chk, done, pct } = planStats(day);
+    const g = GYM[parseYmd(day).getDay()];
+    const gDone = g[1].filter((_, i) => chk['g' + i]).length;
+    const now = nowMins();
+    const rows = DAY_PLAN.map(([id, time, label, icon, tip], i) => {
+      const on = !!chk[id];
+      const from = minsOf(id);
+      const to = i + 1 < DAY_PLAN.length ? minsOf(DAY_PLAN[i + 1][0]) : 24 * 60;
+      const cur = isToday && !on && now >= from && now < to;
+      return `<button class="planrow ${on ? 'done' : ''} ${cur ? 'now' : ''}" data-act="tick" data-k="${id}" data-d="${day}">
+        <span class="pico">${on ? '✅' : icon}</span>
+        <span class="ptext"><b>${label}</b><small>${time}${tip ? ` · ${tip}` : ''}</small></span>
+      </button>`;
+    }).join('');
+    return `
+      <div class="dnav">
+        <button class="roundbtn" data-day="-1">‹</button>
+        <span>${dayLabel(day)}</span>
+        <button class="roundbtn" data-day="1" ${isToday ? 'disabled' : ''}>›</button>
+      </div>
+      <section class="card">
+        <div class="whead"><div><h3>Jadwal harian</h3><p class="muted">${done} dari ${DAY_PLAN.length} agenda selesai</p></div><b class="wpct">${pct}%</b></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        ${isToday ? '<p class="muted">Ketuk agenda yang sudah dilakukan untuk mencentangnya.</p>' : '<p class="muted">Ini jadwal hari yang dipilih, bisa dicentang juga.</p>'}
+      </section>
+      ${rows}
+      <section class="card">
+        <div class="whead"><div><h3>Program gym · ${g[0]}</h3><p class="muted">${gDone} dari ${g[1].length} latihan selesai</p></div><b class="wpct">${gDone}/${g[1].length}</b></div>
+        ${g[1].map(([n, reps], i) => `<button class="planrow ${chk['g' + i] ? 'done' : ''}" data-act="tick" data-k="g${i}" data-d="${day}">
+          <span class="pico">${chk['g' + i] ? '✅' : '🏋️'}</span>
+          <span class="ptext"><b>${n}</b><small>${reps}</small></span>
+        </button>`).join('')}
+        <p class="muted">Program: Senin Upper A, Selasa Lower A, Rabu pemulihan, Kamis Upper B, Jumat Lower B, Sabtu ringan, Minggu istirahat penuh.</p>
+      </section>
+      <section class="card">
+        <h3>Intensitas (RPE)</h3>
+        <p class="muted">Target RPE 7–8. RPE 7 berarti setelah satu set masih bisa sekitar 3 repetisi lagi; RPE 8 berarti sekitar 2 repetisi lagi. Jangan latihan sampai gagal di setiap set, utamakan teknik dan kemajuan bertahap.</p>
+      </section>
+      <section class="card">
+        <h3>Prinsip hidup sehat</h3>
+        <ul class="tips">${HEALTH_TIPS.map(t => `<li>${t}</li>`).join('')}</ul>
+        <p class="muted">Konsistensi mengalahkan kesempurnaan. Latihan 30–45 menit dengan disiplin lebih baik daripada berjam-jam tetapi sering terlewat.</p>
+      </section>
+      <section class="card">
+        <h3>7 hari terakhir</h3>
+        ${[6, 5, 4, 3, 2, 1, 0].map(n => {
+          const s = shiftDay(ymd(new Date()), -n);
+          const p = planStats(s);
+          return `<div class="wrow"><span>${parseYmd(s).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span><b>${p.done}/${DAY_PLAN.length}</b><div class="bar" style="width:70px;margin:0"><i style="width:${p.pct}%"></i></div></div>`;
+        }).join('')}
+      </section>`;
+  }
+
   function chart(pts, tgt) {
     if (pts.length < 2) return '<p class="muted">Catat minimal 2 berat untuk melihat grafik.</p>';
     const W = 340, H = 160, P = 24;
@@ -1001,7 +1184,7 @@
   function render() {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     $('#subtitle').textContent = db.profile ? `Target ${fmt(calc(db.profile).kcal)} kkal per hari` : 'Atur profil untuk mulai';
-    const view = { today: viewToday, stats: viewStats, katalog: viewKatalog, journal: viewJournal, profile: viewProfile }[tab]();
+    const view = { today: viewToday, stats: viewStats, katalog: viewKatalog, jadwal: viewJadwal, journal: viewJournal, profile: viewProfile }[tab]();
     $('#view').innerHTML = view;
     if (tab === 'katalog') paintKat(katBase(katQ));
     stopIfTick();
@@ -1236,6 +1419,7 @@
       case 'delWater': return delWater();
       case 'if': return openIf();
       case 'ifOff': return ifOff();
+      case 'tick': return toggleSched(d.k, d.d);
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
         save();
