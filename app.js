@@ -104,6 +104,104 @@
     ['Nasi bakar isi cumi', 175, 10, 5, 24, 1.5, '1 porsi (300 g)', 300],
   ];
 
+  // Data dari ringkasan TKPI / Panganku / FatSecret / PantauKalori.
+  // Nama yang sudah ada diganti dengan data ini; nama baru ditambahkan.
+  const MD_FOODS = [
+    ['Nasi putih', 175, 2.7, 0.3, 40, 0.2, '1 centong (100 g)', 100],
+    ['Nasi merah', 110, 2.6, 0.9, 23, 1.8, '1 centong (100 g)', 100],
+    ['Nasi goreng', 264, 5, 8, 41, 1, '1 piring (190 g)', 190],
+    ['Nasi uduk', 253, 4, 7, 42, 1, '1 porsi (200 g)', 200],
+    ['Nasi padang (rendang)', 152, 7, 7, 16, 1.5, '1 piring lengkap (400 g)', 400],
+    ['Nasi rames', 133, 6, 5, 18, 1.5, '1 porsi (350 g)', 350],
+    ['Nasi liwet', 120, 3, 3, 21, 0.5, '1 porsi (180 g)', 180],
+    ['Bubur ayam', 105, 4.5, 2.5, 16, 0.8, '1 mangkuk (350 g)', 350],
+    ['Lontong', 19, 0.4, 0.1, 4.2, 0.1, '1 buah (200 g)', 200],
+    ['Ketupat', 20, 0.5, 0.1, 4.5, 0.1, '1 buah (160 g)', 160],
+    ['Mie goreng', 212, 5.5, 8, 29, 1, '1 porsi (200 g)', 200],
+    ['Mie ayam', 117, 7, 4, 13, 0.8, '1 mangkuk (350 g)', 350],
+    ['Bihun goreng', 212, 5, 8, 29, 1, '1 porsi (175 g)', 175],
+    ['Kwetiau goreng', 180, 5, 7, 25, 1, '1 porsi (200 g)', 200],
+    ['Singkong rebus', 153, 1.2, 0.3, 36, 1.8, '100 g', 100],
+    ['Ubi cilembu', 124, 1.6, 0.2, 30, 3, '1 potong (150 g)', 150],
+    ['Jagung rebus', 36, 1.4, 0.5, 8, 1, '1 tongkol (250 g)', 250],
+    ['Ayam goreng kalasan (paha)', 220, 22, 13, 4, 0, '1 potong paha (100 g)', 100],
+    ['Ayam goreng tepung (paha)', 350, 20, 21, 20, 0.5, '1 potong paha (100 g)', 100],
+    ['Ayam bakar / panggang', 157, 28, 4, 1, 0, '1 potong (100 g)', 100],
+    ['Ayam pop', 132, 25, 3, 1, 0, '1 potong (200 g)', 200],
+    ['Opor ayam', 302, 14, 24, 6, 0.5, '1 potong + kuah (150 g)', 150],
+    ['Rendang sapi', 226, 16, 16, 4, 0.5, '1 potong (50 g)', 50],
+    ['Empal daging', 147, 20, 6, 3, 0, '1 potong (100 g)', 100],
+    ['Semur daging sapi', 164, 18, 7, 6, 0.3, '1 potong (80 g)', 80],
+    ['Ikan lele goreng', 135, 15, 7, 2, 0, '1 ekor sedang (60 g)', 60],
+    ['Ikan bandeng goreng', 113, 14, 6, 0, 0, '1 potong (160 g)', 160],
+    ['Ikan mas pepes', 104, 14, 4, 2, 0, '1 ekor sedang (200 g)', 200],
+    ['Telur dadar', 213, 12, 17, 1, 0, '1 butir (60 g)', 60],
+    ['Telur rebus', 174, 13, 11, 1, 0, '1 butir (50 g)', 50],
+    ['Telur asin rebus', 184, 13, 13, 1, 0, '1 butir (75 g)', 75],
+    ['Tempe goreng', 420, 19, 30, 12, 1.5, '1 potong (25 g)', 25],
+    ['Tempe mendoan', 315, 15, 20, 18, 1.5, '1 potong (40 g)', 40],
+    ['Orek tempe kecap', 190, 10, 10, 12, 1, '1 sdm (20 g)', 20],
+    ['Tahu goreng', 115, 8, 7, 3, 0.3, '1 buah (40 g)', 40],
+    ['Tahu bacem', 222, 10, 12, 16, 0.5, '1 buah (60 g)', 60],
+    ['Perkedel kentang', 135, 3, 7, 15, 1.2, '1 buah (75 g)', 75],
+    ['Bakso sapi (kuah)', 104, 5.6, 4.8, 9.6, 0.2, '1 mangkuk (250 g)', 250],
+    ['Mie bakso', 130, 7, 4, 16, 0.5, '1 mangkuk (350 g)', 350],
+    ['Soto betawi', 116, 6, 7, 6, 0.5, '1 mangkuk (350 g)', 350],
+    ['Soto padang', 109, 7, 5, 8, 0.5, '1 mangkuk (350 g)', 350],
+    ['Soto banjar', 94, 6, 4, 8, 0.5, '1 mangkuk (350 g)', 350],
+    ['Soto pekalongan', 81, 6, 3, 6, 0.4, '1 mangkuk (350 g)', 350],
+    ['Soto madura', 51, 4, 2, 4, 0.3, '1 mangkuk (350 g)', 350],
+    ['Soto bandung', 36, 3, 1.5, 3, 0.3, '1 mangkuk (350 g)', 350],
+    ['Soto kudus', 33, 2.6, 1.2, 3, 0.2, '1 mangkuk (350 g)', 350],
+    ['Rawon', 51, 4, 3, 2, 0.3, '1 mangkuk (350 g)', 350],
+    ['Gulai kambing', 76, 6, 5, 2, 0.2, '1 porsi (250 g)', 250],
+    ['Gudeg', 88, 2, 5, 8, 1.5, '1 porsi (150 g)', 150],
+    ['Ketoprak', 153, 6, 5, 20, 1.5, '1 porsi (300 g)', 300],
+    ['Siomay Bandung', 148, 8, 5, 16, 1, '1 porsi lengkap (300 g)', 300],
+    ['Pempek kapal selam', 203, 9, 6, 26, 0.5, '1 buah (150 g)', 150],
+    ['Pempek lenjer', 174, 10, 1, 30, 0.3, '1 potong (50 g)', 50],
+    ['Pempek adaan', 194, 8, 6, 25, 0.5, '1 buah (50 g)', 50],
+    ['Sayur asem', 88, 2, 4, 10, 2, '1 mangkuk (100 g)', 100],
+    ['Sayur lodeh', 61, 2, 4, 5, 1.5, '1 mangkuk (100 g)', 100],
+    ['Sayur bening bayam', 36, 2, 0.3, 5, 2, '1 mangkuk (50 g)', 50],
+    ['Capcay ayam', 92, 7, 4, 6, 2, '1 porsi (200 g)', 200],
+    ['Tumis kangkung', 182, 3, 13, 8, 2.5, '1 porsi (85 g)', 85],
+    ['Tumis daun singkong', 126, 3, 9, 8, 2.5, '1 porsi (120 g)', 120],
+    ['Tumis buncis', 52, 2, 3, 5, 2, '1 porsi (100 g)', 100],
+    ['Bakwan sayur', 280, 5, 18, 24, 1.5, '1 buah (40 g)', 40],
+    ['Tahu isi sayur', 270, 8, 16, 22, 1, '1 buah (50 g)', 50],
+    ['Pisang goreng tepung', 304, 3, 13, 44, 1.5, '1 buah (50 g)', 50],
+    ['Pastel', 308, 5, 17, 34, 1.2, '1 buah (50 g)', 50],
+    ['Martabak manis', 340, 5, 12, 52, 1, '1 potong (85 g)', 85],
+    ['Martabak telur / mesir', 222, 7, 14, 16, 0.5, '1 potong (50 g)', 50],
+    ['Onde-onde', 336, 4, 14, 50, 1.5, '1 porsi 2–3 buah (100 g)', 100],
+    ['Klepon', 215, 3, 6, 38, 1.5, '1 porsi (100 g)', 100],
+    ['Lapis legit', 389, 5, 20, 48, 0.5, '1 potong (100 g)', 100],
+    ['Bubur kacang hijau', 88, 2.4, 1.6, 16, 1.2, '1 mangkuk (250 g)', 250],
+    ['Bubur sumsum', 178, 2, 6, 29, 0.5, '1 porsi (100 g)', 100],
+    ['Kerupuk udang goreng', 480, 3, 24, 60, 0.5, '1 buah (5 g)', 5],
+    ['Emping melinjo', 560, 4, 38, 50, 1, '1 keping (5 g)', 5],
+    ['Rempeyek kacang tanah', 510, 12, 30, 45, 2, '1 keping (10 g)', 10],
+  ];
+
+  // Nama lama yang digantikan data MD di atas.
+  const MD_SKIP = new Set([
+    'nasi berkat (nasi rames)', 'bakso dengan mi', 'bakwan sayur goreng', 'bakwan kawi',
+    'rendang daging', 'ayam goreng paha dengan kulit', 'ayam bakar tanpa kulit', 'telur goreng',
+    'siomay', 'sayur bayam rebus',
+  ]);
+
+  (() => {
+    for (let i = FOOD_DB.length - 1; i >= 0; i--) {
+      if (MD_SKIP.has(FOOD_DB[i][0].toLowerCase())) FOOD_DB.splice(i, 1);
+    }
+    for (const row of MD_FOODS) {
+      const i = FOOD_DB.findIndex(f => f[0].toLowerCase() === row[0].toLowerCase());
+      if (i >= 0) FOOD_DB[i] = row;
+      else FOOD_DB.push(row);
+    }
+  })();
+
   const CATS = [
     ['Nasi', 'nasi', '🍚'], ['Mie', 'mie', '🍜'], ['Ayam', 'ayam', '🍗'], ['Burger', 'burger', '🍔'],
     ['Pizza', 'pizza', '🍕'], ['Bakso', 'bakso', '🍲'], ['Minuman', 'teh', '🥤'], ['Buah', 'pisang', '🍌'],
@@ -390,11 +488,14 @@
 
   const EMO = [
     [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue/i, '🍦'],
+    [/pempek|bandeng|pepes/i, '🐟'], [/martabak|klepon|onde|lapis legit/i, '🥞'],
+    [/lontong|ketupat/i, '🍙'], [/kerupuk|emping|rempeyek/i, '🍘'], [/singkong|ubi|jagung/i, '🍠'],
+    [/gudeg|rawon|gulai|semur|empal|opor|rendang/i, '🍛'],
     [/nasi bakar|berkat|penyetan/i, '🍛'],
-    [/dimsum|hakau|siomay|lumpia/i, '🥟'], [/seblak/i, '🌶️'], [/chick roll|katsu/i, '🍔'],
+    [/dimsum|hakau|lumpia/i, '🥟'], [/seblak/i, '🌶️'], [/chick roll|katsu/i, '🍔'],
     [/nasi/i, '🍚'], [/mie|mi /i, '🍜'], [/ayam/i, '🍗'], [/burger/i, '🍔'], [/pizza/i, '🍕'],
     [/bakso|soto|bubur/i, '🍲'], [/kopi|teh|jus|cendol|susu|es /i, '🥤'], [/pisang|apel|jeruk|pepaya|alpukat/i, '🍎'],
-    [/sayur|kangkung|bayam|gado/i, '🥬'], [/roti|donat|kue|bakwan/i, '🍞'],
+    [/sayur|kangkung|bayam|gado|capcay|buncis/i, '🥬'], [/roti|donat|kue|bakwan|pastel/i, '🍞'],
   ];
   const mealEmoji = items => {
     const names = items.map(i => i.name).join(' ');
