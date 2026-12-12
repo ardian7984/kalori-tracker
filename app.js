@@ -106,6 +106,7 @@
     weights: [],
     water: {},
     if: { ...IF_DEFAULT },
+    gym: { freq: 3 },
     sched: {},
     ai: { provider: 'gemini', model: PROVIDERS.gemini.model, key: '' },
   });
@@ -763,59 +764,106 @@
     ['2030', '20.30', 'Stop scrolling HP & siapkan tidur', '📵'],
     ['2100', '21.00', 'Tidur (target 7,5 jam)', '😴'],
   ];
-  const GYM = {
-    1: ['Upper A', [
-      ['Bench Press / DB Bench Press', '3×8–10'],
-      ['Incline DB Press', '3×10–12'],
-      ['Lat Pulldown', '3×10–12'],
-      ['Seated Cable Row', '3×10–12'],
-      ['Shoulder Press', '2×10–12'],
-      ['Triceps Pushdown', '2×12–15'],
-      ['Dumbbell Curl', '2×12–15'],
-    ]],
-    2: ['Lower A', [
-      ['Leg Press', '3×10–12'],
-      ['Romanian Deadlift', '3×10'],
-      ['Leg Curl', '3×12'],
-      ['Leg Extension', '2×12'],
-      ['Standing Calf Raise', '3×15'],
-      ['Plank', '3×30–45 detik'],
-    ]],
-    3: ['Hari pemulihan', [
-      ['Jalan kaki', '30–40 menit'],
-      ['Stretching', '10–15 menit'],
-    ]],
-    4: ['Upper B', [
-      ['Assisted Pull Up / Lat Pulldown', '3×10'],
-      ['Chest Press Machine', '3×10'],
-      ['Seated Row', '3×10'],
-      ['Incline Chest Press', '2×12'],
-      ['Lateral Raise', '3×15'],
-      ['Face Pull', '2×15'],
-      ['Hammer Curl', '2×12'],
-      ['Overhead Triceps Extension', '2×12'],
-    ]],
-    5: ['Lower B', [
-      ['Goblet Squat', '3×10'],
-      ['Romanian Deadlift', '3×10'],
-      ['Walking Lunge / Split Squat', '2×10 per kaki'],
-      ['Hip Thrust', '3×12'],
-      ['Seated Calf Raise', '3×15'],
-      ['Hanging Knee Raise / Reverse Crunch', '3×12'],
-    ]],
-    6: ['Hari ringan', [
-      ['Jalan santai', '30 menit'],
-      ['Mobilitas', '10 menit'],
-      ['Aktivitas bersama keluarga', 'santai'],
-    ]],
-    0: ['Istirahat penuh', [
-      ['Tidur cukup', '7–8 jam'],
-      ['Jalan santai bila mau', 'ringan'],
-    ]],
+  // [nama, set×repetisi, otot, gambar, cara]
+  const EXERCISES = {
+    bench: ['Bench Press', '3×8–10', 'Dada, trisep, bahu depan', 'pushH', 'Turunkan bar ke dada dengan siku 45°, dorong sampai lurus tanpa mengunci siku keras.'],
+    dbBench: ['DB Bench Press', '3×8–10', 'Dada, trisep', 'pushH', 'Dumbbell di samping dada, dorong ke atas sampai hampir bertemu.'],
+    inclineDb: ['Incline DB Press', '3×10–12', 'Dada atas, bahu depan', 'pushH', 'Bangku 30–45°, tekan dumbbell ke atas, jangan saling membentur.'],
+    chestPress: ['Chest Press Machine', '3×10', 'Dada, trisep', 'pushH', 'Gagang sejajar dada, dorong penuh lalu turun perlahan.'],
+    inclineChest: ['Incline Chest Press', '2×12', 'Dada atas', 'pushH', 'Punggung menempel, dorong ke depan atas tanpa mengangkat bahu.'],
+    shoulderPress: ['Shoulder Press', '2×10–12', 'Bahu, trisep', 'pushV', 'Perut kencang, dorong sampai lurus, jangan menekuk punggung.'],
+    latRaise: ['Lateral Raise', '3×15', 'Bahu samping', 'raise', 'Angkat dengan siku sedikit bengkok, berhenti sejajar bahu.'],
+    latPulldown: ['Lat Pulldown', '3×10–12', 'Punggung, bisep', 'pullV', 'Tarik bar ke dada atas, dada naik, jangan mengayun badan.'],
+    pullUp: ['Assisted Pull Up', '3×10', 'Punggung, bisep', 'pullV', 'Tarik dada ke arah bar, turun perlahan sampai lengan lurus.'],
+    row: ['Seated Cable Row', '3×10–12', 'Punggung, bisep', 'pullH', 'Tarik ke perut, siku rapat, punggung tetap tegak.'],
+    seatedRow: ['Seated Row', '3×10', 'Punggung tengah', 'pullH', 'Dada terbuka, tarik gagang ke arah perut.'],
+    facePull: ['Face Pull', '2×15', 'Punggung atas, bahu belakang', 'pullH', 'Tarik tali ke arah dahi dengan siku tinggi.'],
+    triPush: ['Triceps Pushdown', '2×12–15', 'Trisep', 'arm', 'Siku menempel di sisi tubuh, dorong sampai lurus.'],
+    overheadTri: ['Overhead Triceps Extension', '2×12', 'Trisep', 'arm', 'Siku dekat telinga, turun perlahan di belakang kepala.'],
+    curl: ['Dumbbell Curl', '2×12–15', 'Bisep', 'arm', 'Siku diam di sisi, angkat tanpa mengayun badan.'],
+    hammer: ['Hammer Curl', '2×12', 'Bisep, lengan bawah', 'arm', 'Telapak menghadap satu sama lain, angkat dengan kontrol.'],
+    legPress: ['Leg Press', '3×10–12', 'Kuadrisep, glute', 'lower', 'Turun sampai lutut 90°, lutut mengikuti arah kaki.'],
+    goblet: ['Goblet Squat', '3×10', 'Kuadrisep, glute, inti', 'lower', 'Dumbbell di dada, duduk ke belakang, lutut ke luar.'],
+    rdl: ['Romanian Deadlift', '3×10', 'Hamstring, glute, punggung bawah', 'lower', 'Dorong pinggul ke belakang, bar dekat kaki, punggung lurus.'],
+    legCurl: ['Leg Curl', '3×12', 'Hamstring', 'lower', 'Tarik tumit ke glute, jangan angkat pinggul.'],
+    legExt: ['Leg Extension', '2×12', 'Kuadrisep', 'lower', 'Luruskan lutut perlahan, turun dengan kontrol.'],
+    calf: ['Standing Calf Raise', '3×15', 'Betis', 'lower', 'Naik setinggi mungkin, turun perlahan sampai terasa regang.'],
+    seatedCalf: ['Seated Calf Raise', '3×15', 'Betis', 'lower', 'Turunkan tumit dalam-dalam, lalu naik penuh.'],
+    lunge: ['Walking Lunge / Split Squat', '2×10 per kaki', 'Kuadrisep, glute', 'lower', 'Langkah jauh, lutut belakang mendekati lantai.'],
+    hipThrust: ['Hip Thrust', '3×12', 'Glute, hamstring', 'lower', 'Punggung atas di bangku, dorong pinggul sampai badan lurus.'],
+    plank: ['Plank', '3×30–45 detik', 'Inti tubuh', 'plank', 'Siku di bawah bahu, badan lurus, jangan turunkan pinggul.'],
+    kneeRaise: ['Hanging Knee Raise / Reverse Crunch', '3×12', 'Perut bawah', 'plank', 'Angkat lutut perlahan, jangan mengayun.'],
+    walk: ['Jalan santai', '30 menit', 'Kaki, jantung', 'walk', 'Jalan santai, napas tetap nyaman.'],
+    mobility: ['Mobilitas', '10 menit', 'Seluruh tubuh', 'stretch', 'Gerakkan sendi perlahan tanpa nyeri.'],
+    family: ['Aktivitas bersama keluarga', 'santai', 'Seluruh tubuh', 'walk', 'Bergerak ringan sambil berkumpul.'],
+  };
+
+  const SESSIONS = {
+    pushA: { n: 'Push A', l: ['bench', 'inclineDb', 'shoulderPress', 'latRaise', 'triPush', 'overheadTri'] },
+    pushB: { n: 'Push B', l: ['dbBench', 'chestPress', 'inclineChest', 'latRaise', 'triPush'] },
+    pullA: { n: 'Pull A', l: ['latPulldown', 'row', 'facePull', 'curl', 'hammer'] },
+    pullB: { n: 'Pull B', l: ['pullUp', 'seatedRow', 'facePull', 'hammer'] },
+    legA: { n: 'Leg A', l: ['legPress', 'rdl', 'legCurl', 'legExt', 'calf', 'plank'] },
+    legB: { n: 'Leg B', l: ['goblet', 'rdl', 'lunge', 'hipThrust', 'seatedCalf', 'kneeRaise'] },
+    upper: { n: 'Upper campuran', l: ['bench', 'latPulldown', 'shoulderPress', 'row', 'curl', 'triPush'] },
+    walk: { n: 'Jalan kaki + mobilitas', l: ['walk', 'mobility'] },
+    family: { n: 'Aktivitas keluarga', l: ['family', 'mobility'] },
+    rest: { n: 'Istirahat penuh', l: ['walk'] },
+  };
+
+  const WEEKS = {
+    3: { 1: 'pushA', 2: 'rest', 3: 'pullA', 4: 'rest', 5: 'legA', 6: 'walk', 0: 'rest' },
+    4: { 1: 'pushA', 2: 'pullA', 3: 'rest', 4: 'legA', 5: 'upper', 6: 'walk', 0: 'rest' },
+    6: { 1: 'pushA', 2: 'pullA', 3: 'legA', 4: 'pushB', 5: 'pullB', 6: 'legB', 0: 'rest' },
+  };
+
+  const GYM_ART = {
+    pushH: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><rect x="10" y="46" width="76" height="6" rx="3" fill="#F97316" opacity=".35"/><circle cx="26" cy="40" r="5" fill="currentColor"/><path class="fig" d="M32 42h30"/><path class="fig" d="M38 42V26M54 42V26"/><path class="equip" d="M32 14h28"/><path class="fig" d="M62 42h18"/></svg>`,
+    pushV: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="48" cy="14" r="5" fill="currentColor"/><path class="fig" d="M48 20v20"/><path class="fig" d="M42 36V18M54 36V18"/><path class="equip" d="M36 14h24"/><path class="fig" d="M44 40v18M52 40v18"/></svg>`,
+    raise: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="48" cy="14" r="5" fill="currentColor"/><path class="fig" d="M48 20v20M44 40v18M52 40v18"/><path class="fig" d="M44 26h-16M52 26h16"/><circle cx="26" cy="26" r="3.5" fill="#F97316"/><circle cx="70" cy="26" r="3.5" fill="#F97316"/></svg>`,
+    pullV: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><path class="equip" d="M20 10h56"/><path class="fig" d="M40 12v14M56 12v14"/><circle cx="48" cy="32" r="5" fill="currentColor"/><path class="fig" d="M48 38v14"/><path class="fig" d="M48 52h18"/><path class="fig" d="M40 24h16"/></svg>`,
+    pullH: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="32" cy="26" r="5" fill="currentColor"/><path class="fig" d="M32 32v14"/><path class="fig" d="M32 46h22"/><path class="fig" d="M36 36l12-6"/><path class="equip" d="M10 30h14"/></svg>`,
+    arm: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="46" cy="14" r="5" fill="currentColor"/><path class="fig" d="M46 20v20M42 40v18M50 40v18"/><path class="fig" d="M44 24v10"/><path class="fig" d="M44 34h9"/><circle cx="62" cy="34" r="4" fill="#F97316"/></svg>`,
+    lower: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="48" cy="14" r="5" fill="currentColor"/><path class="fig" d="M48 20v16"/><path class="equip" d="M36 22h24"/><path class="fig" d="M44 36l-6 12 6 10M52 36l6 12-6 10"/></svg>`,
+    plank: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="20" cy="30" r="5" fill="currentColor"/><path class="fig" d="M26 32h40"/><path class="fig" d="M40 32v14M62 32v14"/><path class="equip" d="M14 48h68"/></svg>`,
+    walk: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="42" cy="14" r="5" fill="currentColor"/><path class="fig" d="M42 20v16"/><path class="fig" d="M42 26l-10 8M42 26l10 6"/><path class="fig" d="M42 36l-8 14M42 36l10 14"/><path class="equip" d="M74 20v20M68 34l6 6 6-6"/></svg>`,
+    stretch: `<svg viewBox="0 0 96 64" class="art" aria-hidden="true"><circle cx="48" cy="14" r="5" fill="currentColor"/><path class="fig" d="M48 20v18"/><path class="fig" d="M48 26L36 18M48 26l12-8"/><path class="fig" d="M44 38v18M52 38v18"/></svg>`,
+  };
+
+  // [nama, kkal, protein, lemak, karbo, serat]
+  const MENU = {
+    Sarapan: [
+      ['Oatmeal 60 g + susu 200 ml + pisang + 1 telur', 520, 26, 14, 72, 8],
+      ['Nasi 100 g + telur dadar + tumis sayur', 480, 20, 18, 58, 4],
+      ['Roti tawar 2 lembar + telur + alpukat', 430, 20, 20, 42, 7],
+      ['Bubur ayam 1 mangkuk + telur rebus', 400, 22, 10, 52, 3],
+      ['Greek yogurt 200 g + pisang + almond', 380, 24, 12, 42, 5],
+    ],
+    'Makan Siang': [
+      ['Nasi 150 g + ayam bakar 120 g + sayur', 640, 40, 14, 82, 6],
+      ['Nasi 120 g + ikan kembung + tempe + sayur', 600, 36, 18, 70, 6],
+      ['Nasi 100 g + rendang 80 g + tumis kangkung', 610, 30, 26, 66, 4],
+      ['Nasi 120 g + dada ayam goreng + sayur', 590, 42, 16, 66, 5],
+      ['Mie ayam 1 porsi + telur rebus', 560, 30, 16, 70, 3],
+    ],
+    'Makan Malam': [
+      ['Dada ayam bakar 150 g + sayur + nasi 80 g', 470, 42, 10, 44, 5],
+      ['Ikan lele goreng 120 g + sayur + nasi 80 g', 520, 34, 20, 46, 4],
+      ['Oseng tempe 100 g + sayur + nasi 80 g', 470, 24, 18, 46, 6],
+      ['Telur 2 butir + tahu + sayur + nasi 80 g', 450, 26, 18, 42, 5],
+      ['Ayam goreng 100 g + gado-gado', 520, 32, 22, 40, 6],
+    ],
+    Camilan: [
+      ['Apel + telur rebus', 170, 8, 6, 22, 4],
+      ['Yogurt tanpa gula 150 g', 110, 8, 5, 8, 0],
+      ['Pisang + segenggam almond', 250, 8, 14, 30, 5],
+      ['Pir + telur rebus', 180, 8, 6, 24, 5],
+      ['Kacang rebus 50 g', 130, 6, 5, 12, 4],
+    ],
   };
   const HEALTH_TIPS = [
     'Jalan kaki setiap pagi.',
-    'Gym 4 kali seminggu (Upper–Lower–Upper–Lower).',
+    'Gym 3, 4 atau 6 kali seminggu sesuai pilihan.',
     'Protein di setiap waktu makan.',
     'Minum air putih minimal 2,5–3 liter per hari.',
     'Jangan langsung tidur setelah makan.',
@@ -855,14 +903,145 @@
     return { chk, done, next, pct: Math.round(done / DAY_PLAN.length * 100) };
   }
 
+  // ---------- Program gym (push / pull / leg) ----------
+  let exOpen = '';
+  let menuNow = [];
+
+  function gymFreq() {
+    const f = (db.gym || {}).freq;
+    return [3, 4, 6].includes(f) ? f : 3;
+  }
+
+  function sessionFor(d) {
+    const wk = WEEKS[gymFreq()];
+    return SESSIONS[wk[parseYmd(d).getDay()]] || SESSIONS.rest;
+  }
+
+  function exRow(id, d, chk) {
+    const e = EXERCISES[id];
+    if (!e) return '';
+    const on = !!chk['x-' + id];
+    const open = exOpen === id;
+    return `<div class="exrow ${on ? 'done' : ''}">
+        <button class="extick" data-act="xtick" data-x="${id}" data-d="${d}" aria-label="Tandai selesai">${on ? '✅' : '⬜'}</button>
+        <div class="exmain" data-act="xopen" data-x="${id}">
+          <b>${e[0]}</b><small>${e[1]} · ${e[2]}</small>
+        </div>
+        <span class="exchev">${open ? '▴' : '▾'}</span>
+      </div>
+      ${open ? `<div class="exdetail">${GYM_ART[e[3]] || ''}<p class="muted">${e[4]}</p></div>` : ''}`;
+  }
+
+  function gymCard(d) {
+    const s = sessionFor(d);
+    const chk = schedOf(d);
+    const done = s.l.filter(id => chk['x-' + id]).length;
+    const freq = gymFreq();
+    return `<section class="card">
+      <div class="whead"><div><h3>Program gym · ${s.n}</h3><p class="muted">${done} dari ${s.l.length} latihan selesai</p></div><b class="wpct">${done}/${s.l.length}</b></div>
+      <div class="pills wrap">${[3, 4, 6].map(f => `<button class="pill ${freq === f ? 'on' : ''}" data-act="gfreq" data-f="${f}">${f}×/minggu</button>`).join('')}</div>
+      ${s.l.map(id => exRow(id, d, chk)).join('')}
+      <p class="muted">3×: Push–Pull–Leg. 4×: Push–Pull–Leg–Upper campuran. 6×: Push–Pull–Leg dua kali. Ketuk nama latihan untuk melihat gambar gerakan dan cara melakukannya.</p>
+    </section>`;
+  }
+
+  function setGymFreq(f) {
+    db.gym = { ...(db.gym || {}), freq: f };
+    save();
+    render();
+    toast(`Program gym ${f}× per minggu`);
+  }
+
+  function toggleEx(id, d) {
+    toggleSched('x-' + id, d);
+  }
+
+  function toggleExOpen(id) {
+    exOpen = exOpen === id ? '' : id;
+    render();
+  }
+
+  // ---------- Saran menu yang mengikuti target kalori ----------
+  function learnedWords() {
+    const c = {};
+    const from = shiftDay(ymd(new Date()), -14);
+    for (const d in db.days) {
+      if (d < from) continue;
+      for (const m of db.days[d]) for (const i of m.items) {
+        for (const w of String(i.name).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/)) {
+          if (w.length >= 4 && !STOP.has(w)) c[w] = (c[w] || 0) + 1;
+        }
+      }
+    }
+    return Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, 5);
+  }
+
+  function menuPlan() {
+    if (!db.profile) return null;
+    const d = ymd(new Date());
+    const t = calc(db.profile).kcal;
+    const meals = db.days[d] || [];
+    const logged = sumItems(meals.flatMap(m => m.items)).kcal;
+    const budget = Math.max(0, t - logged);
+    const have = new Set(meals.map(slotOf));
+    const slots = SLOTS.map(s => s[0]).filter(n => !have.has(n));
+    if (!slots.length || budget < 250) return null;
+    const words = learnedWords();
+    const yday = new Set((db.days[shiftDay(d, -1)] || []).flatMap(m => m.items.map(i => String(i.name).toLowerCase())));
+    const share = { Sarapan: 0.26, 'Makan Siang': 0.36, 'Makan Malam': 0.3, Camilan: 0.08 };
+    const sumShare = slots.reduce((a, n) => a + (share[n] || 0.2), 0);
+    const picks = slots.map(name => {
+      const aim = budget * (share[name] || 0.2) / sumShare;
+      const best = (MENU[name] || []).map(o => {
+        let s = Math.abs(o[1] - aim);
+        if (words.some(w => o[0].toLowerCase().includes(w))) s -= 60;
+        if (yday.has(o[0].toLowerCase())) s += 80;
+        return { o, s };
+      }).sort((a, b) => a.s - b.s)[0];
+      if (!best) return null;
+      const o = best.o;
+      return { slot: name, name: o[0], kcal: o[1], protein: o[2], fat: o[3], carbs: o[4], fiber: o[5] };
+    }).filter(Boolean);
+    return { budget, picks };
+  }
+
+  function menuCard() {
+    if (!db.profile || day !== ymd(new Date())) return '';
+    const plan = menuPlan();
+    if (!plan) return '';
+    menuNow = plan.picks;
+    return `<section class="card">
+      <h3>Menu makan hari ini</h3>
+      <p class="muted">Sisa ${fmt(plan.budget)} kkal dari target, dibagi untuk ${plan.picks.length} waktu makan yang belum dicatat.</p>
+      ${plan.picks.map((p, i) => `<div class="menurow">
+        <div class="menutext"><b>${p.slot} · ${fmt(p.kcal)} kkal</b><small>${p.name}</small><small class="muted">P ${r1(p.protein)} · L ${r1(p.fat)} · K ${r1(p.carbs)} g</small></div>
+        <button class="addb" data-act="menuAdd" data-i="${i}" aria-label="Tambah ke jurnal">+</button>
+      </div>`).join('')}
+      <p class="muted">Menu dipilih dari makanan yang biasa kamu catat, dan porsinya disesuaikan agar total tetap di bawah target kalori.</p>
+    </section>`;
+  }
+
+  function addMenu(i) {
+    const p = menuNow[i];
+    if (!p) return;
+    const d = ymd(new Date());
+    (db.days[d] ||= []).push({
+      id: uid(), time: nowTime(), slot: p.slot, thumb: '',
+      items: [{ name: p.name, kcal: p.kcal, protein: p.protein, fat: p.fat, carbs: p.carbs, fiber: p.fiber }],
+    });
+    save();
+    render();
+    toast(`${p.name} (+${fmt(p.kcal)} kkal) masuk ${p.slot}`);
+  }
+
   function schedCard() {
     const d = ymd(new Date());
     const { done, next, pct } = planStats(d);
-    const g = GYM[new Date().getDay()];
+    const g = sessionFor(d);
     return `<section class="card schedcard" data-tab="jadwal" role="button" tabindex="0">
       <div class="whead"><div><h3>Jadwal hari ini 📅</h3>
         <p class="muted">${next ? `Berikutnya ${next[1]} · ${next[2]}` : 'Semua agenda selesai, mantap! 🎉'}</p>
-        <p class="muted">Gym hari ini: ${g[0]} · ${g[1].length} latihan</p></div>
+        <p class="muted">Gym hari ini: ${g.n} · ${g.l.length} latihan</p></div>
         <b class="wpct">${done}/${DAY_PLAN.length}</b></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </section>`;
@@ -871,8 +1050,6 @@
   function viewJadwal() {
     const isToday = day === ymd(new Date());
     const { chk, done, pct } = planStats(day);
-    const g = GYM[parseYmd(day).getDay()];
-    const gDone = g[1].filter((_, i) => chk['g' + i]).length;
     const now = nowMins();
     const rows = DAY_PLAN.map(([id, time, label, icon, tip], i) => {
       const on = !!chk[id];
@@ -896,14 +1073,8 @@
         ${isToday ? '<p class="muted">Ketuk agenda yang sudah dilakukan untuk mencentangnya.</p>' : '<p class="muted">Ini jadwal hari yang dipilih, bisa dicentang juga.</p>'}
       </section>
       ${rows}
-      <section class="card">
-        <div class="whead"><div><h3>Program gym · ${g[0]}</h3><p class="muted">${gDone} dari ${g[1].length} latihan selesai</p></div><b class="wpct">${gDone}/${g[1].length}</b></div>
-        ${g[1].map(([n, reps], i) => `<button class="planrow ${chk['g' + i] ? 'done' : ''}" data-act="tick" data-k="g${i}" data-d="${day}">
-          <span class="pico">${chk['g' + i] ? '✅' : '🏋️'}</span>
-          <span class="ptext"><b>${n}</b><small>${reps}</small></span>
-        </button>`).join('')}
-        <p class="muted">Program: Senin Upper A, Selasa Lower A, Rabu pemulihan, Kamis Upper B, Jumat Lower B, Sabtu ringan, Minggu istirahat penuh.</p>
-      </section>
+      ${gymCard(day)}
+      ${menuCard()}
       <section class="card">
         <h3>Intensitas (RPE)</h3>
         <p class="muted">Target RPE 7–8. RPE 7 berarti setelah satu set masih bisa sekitar 3 repetisi lagi; RPE 8 berarti sekitar 2 repetisi lagi. Jangan latihan sampai gagal di setiap set, utamakan teknik dan kemajuan bertahap.</p>
@@ -1420,6 +1591,10 @@
       case 'if': return openIf();
       case 'ifOff': return ifOff();
       case 'tick': return toggleSched(d.k, d.d);
+      case 'xopen': return toggleExOpen(d.x);
+      case 'xtick': return toggleEx(d.x, d.d);
+      case 'gfreq': return setGymFreq(Number(d.f));
+      case 'menuAdd': return addMenu(Number(d.i));
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
         save();
