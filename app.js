@@ -81,12 +81,19 @@
     ['Kopi tanpa gula', 2, 0.1, 0, 0, 0, '1 gelas', 200],
     ['Americano', 2, 0.1, 0, 0.3, 0, '1 gelas', 240],
     ['Long black', 2, 0.1, 0, 0.2, 0, '1 gelas', 180],
+    ['Dimsum ayam kukus', 210, 12, 11, 16, 1, '1 pcs (50 g)', 50],
+    ['Hakau udang', 190, 10, 8, 20, 1, '1 pcs (40 g)', 40],
+    ['Chick roll keju lumer', 280, 20, 16, 14, 0.5, '1 roll (150 g)', 150],
+    ['Seblak', 190, 6, 8, 25, 1, '1 porsi', 250],
+    ['Bubur kacang hijau es sirup', 140, 4, 4, 22, 2, '1 mangkuk', 250],
+    ['Roti tawar gandum', 247, 13, 4, 41, 6, '1 lembar', 30],
+    ['Roti tawar panggang mentega', 310, 8, 9, 48, 2.5, '1 lembar', 35],
   ];
 
   const CATS = [
     ['Nasi', 'nasi', '🍚'], ['Mie', 'mie', '🍜'], ['Ayam', 'ayam', '🍗'], ['Burger', 'burger', '🍔'],
     ['Pizza', 'pizza', '🍕'], ['Bakso', 'bakso', '🍲'], ['Minuman', 'teh', '🥤'], ['Buah', 'pisang', '🍌'],
-    ['Kue', 'donat', '🍩'], ['Sayur', 'sayur', '🥬'],
+    ['Kue', 'donat', '🍩'], ['Sayur', 'sayur', '🥬'], ['Dimsum', 'dimsum', '🥟'], ['Jajanan', 'seblak', '🌶️'],
   ];
 
   const SLOTS = [['Sarapan', '🍳'], ['Makan Siang', '🍛'], ['Makan Malam', '🥗'], ['Camilan', '🍎']];
@@ -368,9 +375,10 @@
   // ---------- Views ----------
 
   const EMO = [
+    [/dimsum|hakau|siomay|lumpia/i, '🥟'], [/seblak/i, '🌶️'], [/chick roll|katsu/i, '🍔'],
     [/nasi/i, '🍚'], [/mie|mi /i, '🍜'], [/ayam/i, '🍗'], [/burger/i, '🍔'], [/pizza/i, '🍕'],
     [/bakso|soto|bubur/i, '🍲'], [/kopi|teh|jus|cendol|susu|es /i, '🥤'], [/pisang|apel|jeruk|pepaya|alpukat/i, '🍎'],
-    [/sayur|kangkung|bayam|gado/i, '🥬'], [/donat|roti|kue|bakwan/i, '🍩'],
+    [/sayur|kangkung|bayam|gado/i, '🥬'], [/roti|donat|kue|bakwan/i, '🍞'],
   ];
   const mealEmoji = items => {
     const names = items.map(i => i.name).join(' ');
