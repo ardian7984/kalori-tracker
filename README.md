@@ -1,0 +1,27 @@
+# Kalori Tracker
+
+Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat gizinya, lalu totalnya dihitung per hari.
+
+## Fitur
+
+- Profil dengan kalkulator BMR (Mifflin-St Jeor) dan TDEE, target kalori harian, serta target protein, lemak, karbohidrat dan serat
+- Analisis foto makanan dengan AI (Google Gemini atau Anthropic Claude), hasilnya bisa diedit sebelum disimpan
+- Catatan makanan per hari, dengan navigasi tanggal
+- Catatan berat badan, progres ke target berat, dan grafik
+- Bisa dipasang ke Layar Utama iPhone (PWA)
+
+## Pasang di iPhone
+
+1. Buka alamat GitHub Pages repo ini di Safari.
+2. Ketuk Bagikan, lalu Tambah ke Layar Utama.
+3. Buka Profil, isi data diri, lalu isi API key di Pengaturan AI.
+
+## Mengaktifkan GitHub Pages
+
+Settings > Pages > Source: Deploy from a branch, Branch: main, folder: / (root). Repo harus publik agar Pages gratis.
+
+## Catatan
+
+- Data disimpan di localStorage perangkat, belum sinkron antar perangkat.
+- API key disimpan di perangkat saja. Jangan pernah memasukkan key ke file repo.
+- Estimasi kalori dari foto bersifat perkiraan.

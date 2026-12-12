@@ -1,0 +1,14 @@
+{
+  "name": "Kalori Tracker",
+  "short_name": "Kalori",
+  "description": "Pelacak kalori harian dengan analisis foto makanan",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#16a34a",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "any", "type": "image/png" }
+  ]
+}
