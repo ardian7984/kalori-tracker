@@ -88,6 +88,20 @@
     ['Bubur kacang hijau es sirup', 140, 4, 4, 22, 2, '1 mangkuk', 250],
     ['Roti tawar gandum', 247, 13, 4, 41, 6, '1 lembar', 30],
     ['Roti tawar panggang mentega', 310, 8, 9, 48, 2.5, '1 lembar', 35],
+    ['Kebab daging', 230, 14, 10, 24, 2, '1 kebab (200 g)', 200],
+    ['Bakpao isi ayam', 240, 6, 5, 42, 1.5, '1 pcs (90 g)', 90],
+    ['Siomay', 160, 8, 7, 16, 1.5, '1 porsi (5 pcs)', 250],
+    ['Batagor', 220, 8, 12, 20, 1, '1 porsi (5 pcs)', 200],
+    ['Es krim', 207, 3.5, 11, 24, 0.7, '1 scoop (60 g)', 60],
+    ['Es krim Mixue', 190, 3, 8, 26, 0, '1 cone (150 g)', 150],
+    ['Soto daging sapi', 85, 7, 5, 4, 0.5, '1 mangkuk (350 g)', 350],
+    ['Bakso urat', 210, 13, 12, 10, 0.5, '1 porsi (5 butir)', 125],
+    ['Nasi berkat (nasi rames)', 170, 8, 6, 22, 2, '1 bungkus (250 g)', 250],
+    ['Penyetan lele', 170, 8, 8, 19, 2, '1 porsi (350 g)', 350],
+    ['Penyetan ayam', 195, 11, 9, 19, 2, '1 porsi (350 g)', 350],
+    ['Nasi bakar isi ayam', 180, 9, 6, 24, 1.5, '1 porsi (300 g)', 300],
+    ['Nasi bakar isi daging', 190, 9, 7, 24, 1.5, '1 porsi (300 g)', 300],
+    ['Nasi bakar isi cumi', 175, 10, 5, 24, 1.5, '1 porsi (300 g)', 300],
   ];
 
   const CATS = [
@@ -375,6 +389,8 @@
   // ---------- Views ----------
 
   const EMO = [
+    [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue/i, '🍦'],
+    [/nasi bakar|berkat|penyetan/i, '🍛'],
     [/dimsum|hakau|siomay|lumpia/i, '🥟'], [/seblak/i, '🌶️'], [/chick roll|katsu/i, '🍔'],
     [/nasi/i, '🍚'], [/mie|mi /i, '🍜'], [/ayam/i, '🍗'], [/burger/i, '🍔'], [/pizza/i, '🍕'],
     [/bakso|soto|bubur/i, '🍲'], [/kopi|teh|jus|cendol|susu|es /i, '🥤'], [/pisang|apel|jeruk|pepaya|alpukat/i, '🍎'],
