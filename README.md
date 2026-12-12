@@ -13,6 +13,7 @@ Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat g
 - Halaman Jadwal: agenda harian 04.30–21.00 dan program gym Push–Pull–Leg (3, 4 atau 6 kali seminggu) atau per bagian tubuh (Chest, Back, Shoulders, Legs, Biceps + Triceps, Abs); daftar "Sesi lain" selalu menampilkan gerakan tiap sesi termasuk Full body Day 7 (20 gerakan), dan gambar gerakan yang jelas muncul saat nama latihan diketuk
 - Database makanan lokal dari ringkasan TKPI/Panganku/FatSecret/PantauKalori: nasi dan olahan karbohidrat, lauk hewani dan nabati, soto dan hidangan berkuah, sayur, gorengan serta jajanan pasar
 - Database jajanan kekinian dan produk minimarket: seblak, cilok, cireng, batagor, corndog, takoyaki, menu Mixue dan kopi kekinian, whey protein, makanan ringan serta minuman kemasan Indomaret/Alfamart
+- Porsi makanan bisa diatur pecahan (¼, ½, ¾, 1¼ dan seterusnya) di katalog dan di form tambah makanan, jadi tidak harus satu porsi penuh
 - Saran menu harian yang menyesuaikan sisa target kalori dan kebiasaan makanan yang sudah dicatat
 - Bisa dipasang ke Layar Utama iPhone (PWA)
 

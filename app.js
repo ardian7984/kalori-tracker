@@ -177,8 +177,8 @@
     ['Onde-onde', 336, 4, 14, 50, 1.5, '1 porsi 2–3 buah (100 g)', 100],
     ['Klepon', 215, 3, 6, 38, 1.5, '1 porsi (100 g)', 100],
     ['Lapis legit', 389, 5, 20, 48, 0.5, '1 potong (100 g)', 100],
-    ['Bubur kacang hijau', 88, 2.4, 1.6, 16, 1.2, '1 mangkuk (250 g)', 250],
-    ['Bubur sumsum', 178, 2, 6, 29, 0.5, '1 porsi (100 g)', 100],
+    ['Bubur kacang hijau', 88, 2.4, 1.6, 16, 1.2, '1 sendok sayur (50 g)', 50],
+    ['Bubur sumsum', 178, 2, 6, 29, 0.5, '1 sendok (50 g)', 50],
     ['Kerupuk udang goreng', 480, 3, 24, 60, 0.5, '1 buah (5 g)', 5],
     ['Emping melinjo', 560, 4, 38, 50, 1, '1 keping (5 g)', 5],
     ['Rempeyek kacang tanah', 510, 12, 30, 45, 2, '1 keping (10 g)', 10],
@@ -300,6 +300,16 @@
     'mi instan goreng', 'es krim mixue', 'batagor',
   ]);
 
+  // Makro dirapikan agar cocok dengan kalori: 4×protein + 9×lemak + 4×karbo ≈ kkal.
+  const fixMacros = r => {
+    const calc = 4 * r[2] + 9 * r[3] + 4 * r[4];
+    if (r[1] > 20 && calc > 0 && Math.abs(calc - r[1]) / r[1] > 0.12) {
+      const k = r[1] / calc;
+      return [r[0], r[1], +(r[2] * k).toFixed(1), +(r[3] * k).toFixed(1), +(r[4] * k).toFixed(1), r[5], r[6], r[7]];
+    }
+    return r;
+  };
+
   (() => {
     for (let i = FOOD_DB.length - 1; i >= 0; i--) {
       if (MD_SKIP.has(FOOD_DB[i][0].toLowerCase())) FOOD_DB.splice(i, 1);
@@ -309,6 +319,7 @@
       if (i >= 0) FOOD_DB[i] = row;
       else FOOD_DB.push(row);
     }
+    for (let i = 0; i < FOOD_DB.length; i++) FOOD_DB[i] = fixMacros(FOOD_DB[i]);
   })();
 
   const CATS = [
@@ -551,6 +562,11 @@
         <div class="row" style="margin-top:8px">
           <input id="fg${i}" inputmode="decimal" value="${f.grams || 100}" style="flex:none;width:90px">
           <span class="muted">g${f.portion ? ` (${esc(f.portion)})` : ''}</span>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="ghost" data-act="frac" data-i="${i}" data-f="0.25">¼</button>
+          <button class="ghost" data-act="frac" data-i="${i}" data-f="0.5">½</button>
+          <button class="ghost" data-act="frac" data-i="${i}" data-f="1">1</button>
           <button class="ghost" data-act="addFood" data-i="${i}">+ Tambah</button>
         </div>
       </div>`).join('');
@@ -1527,6 +1543,15 @@
     return { kcal: f.kcal * k, protein: f.protein * k, fat: f.fat * k, carbs: f.carbs * k, fiber: f.fiber * k };
   }
 
+  // Tampilkan porsi pecahan: ¼, ½, ¾, 1¼, 1½, 2.
+  const qtyLabel = q => {
+    const whole = Math.floor(q + 1e-9);
+    const frac = Math.round((q - whole) * 4) / 4;
+    const mark = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[frac];
+    if (!mark) return String(whole);
+    return (whole ? String(whole) : '') + mark;
+  };
+
   function passesFilter(f) {
     const p = perPortion(f);
     if (katFilter === 'protein') return p.protein >= 10;
@@ -1550,10 +1575,10 @@
         <div class="fthumb">${mealEmoji([{ name: f.name }])}</div>
         <div class="fbody">
           <b>${esc(f.name)}</b>
-          <div class="muted">${qty > 1 ? `${qty} × ` : ''}${esc(f.portion || `${f.grams || 100} g`)} · ${fmt(p.kcal)} kkal</div>
+          <div class="muted">${qty !== 1 ? `${qtyLabel(qty)} × ` : ''}${esc(f.portion || `${f.grams || 100} g`)} · ${fmt(p.kcal)} kkal</div>
           <div class="mbadges"><span class="mb pro">P ${r1(p.protein)} g</span><span class="mb carb">K ${r1(p.carbs)} g</span><span class="mb fat">L ${r1(p.fat)} g</span></div>
           <div class="fact">
-            <div class="stepper"><button data-act="qty" data-i="${i}" data-d="-1">−</button><span>${qty}</span><button data-act="qty" data-i="${i}" data-d="1">+</button></div>
+            <div class="stepper"><button data-act="qty" data-i="${i}" data-d="-0.25">−</button><span>${qtyLabel(qty)}</span><button data-act="qty" data-i="${i}" data-d="0.25">+</button></div>
             <button class="addb" data-act="quick" data-i="${i}" aria-label="Tambah ke jurnal">+</button>
           </div>
         </div>
@@ -1587,7 +1612,7 @@
     const qty = katQty[f.name] || 1;
     const p = perPortion(f, qty);
     const item = {
-      name: qty > 1 ? `${f.name} (${qty} porsi)` : f.name,
+      name: qty !== 1 ? `${f.name} (${qtyLabel(qty)} porsi)` : f.name,
       kcal: Math.round(p.kcal), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), fiber: r1(p.fiber),
     };
     (db.days[day] ||= []).push({ id: uid(), time: nowTime(), slot: slotNow(), thumb: '', items: [item] });
@@ -1616,6 +1641,7 @@
       </button>
       <input id="katQ" class="field" type="search" placeholder="Cari makanan, misal: nasi goreng" value="${esc(katQ)}">
       <div class="pills">${pills}</div>
+      <p class="muted">Porsi bisa diatur: ketuk − untuk ¾, ½ atau ¼ porsi, lalu + untuk menambah.</p>
       <p id="katNote" class="muted"></p>
       <div id="katList"></div>`;
   }
@@ -1888,7 +1914,7 @@
       case 'quick': return quickAdd(Number(d.i));
       case 'qty': {
         const f = katShown[Number(d.i)];
-        if (f) katQty[f.name] = Math.min(10, Math.max(1, (katQty[f.name] || 1) + Number(d.d)));
+        if (f) katQty[f.name] = Math.min(10, Math.max(0.25, Math.round(((katQty[f.name] || 1) + Number(d.d)) * 4) / 4));
         return paintKat(katShown);
       }
       case 'kfilter':
@@ -1908,6 +1934,12 @@
         document.getElementById('foodQ').value = d.q;
         return onFoodQuery(d.q);
       case 'addFood': return addFood(Number(d.i));
+      case 'frac': {
+        const f = foodList[Number(d.i)];
+        const el = document.getElementById('fg' + d.i);
+        if (f && el) el.value = Math.max(1, Math.round((f.grams || 100) * Number(d.f)));
+        return;
+      }
       case 'saveMeal': return saveMeal();
       case 'water': return addWater(Number(d.ml), d.n);
       case 'delWater': return delWater();
