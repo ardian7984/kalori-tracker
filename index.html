@@ -9,9 +9,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kalori">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    window.addEventListener('error', function (e) {
+      var v = document.getElementById('view');
+      if (v) v.innerHTML = '<section class="card"><p>Aplikasi gagal dimuat: ' + e.message + '</p><p class="muted">Tutup tab lalu buka lagi, atau hapus ikon lama di Layar Utama dan pasang ulang.</p></section>';
+    });
+  </script>
 </head>
 <body>
   <header class="top">
@@ -39,6 +45,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
