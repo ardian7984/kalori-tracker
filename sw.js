@@ -1,5 +1,5 @@
-const CACHE = 'kalori-v5';
-const SHELL = ['./', './index.html', './styles.css?v=5', './app.js?v=5', './bg.svg', './manifest.webmanifest'];
+const CACHE = 'kalori-v6';
+const SHELL = ['./', './index.html', './styles.css?v=6', './app.js?v=6', './bg.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

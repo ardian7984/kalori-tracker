@@ -82,6 +82,15 @@
     ['Kue', 'donat', '🍩'], ['Sayur', 'sayur', '🥬'],
   ];
 
+  const SLOTS = [['Sarapan', '🍳'], ['Makan Siang', '🍛'], ['Makan Malam', '🥗'], ['Camilan', '🍎']];
+  const slotIcon = name => (SLOTS.find(s => s[0] === name) || SLOTS[3])[1];
+  const slotOf = m => {
+    if (m.slot) return m.slot;
+    const h = parseInt(m.time, 10);
+    return h < 10 ? 'Sarapan' : h < 15 ? 'Makan Siang' : h < 18 ? 'Camilan' : 'Makan Malam';
+  };
+  const slotNow = () => slotOf({ time: nowTime() });
+
   const base = () => ({
     profile: null,
     days: {},
@@ -345,11 +354,6 @@
 
   // ---------- Views ----------
 
-  function macroRow(label, v, t) {
-    const p = t ? Math.min(100, v / t * 100) : 0;
-    return `<div class="mrow"><span>${label}</span><div class="bar" style="margin:0"><i style="width:${p}%"></i></div><span class="muted">${fmt(v)} / ${fmt(t)} g</span></div>`;
-  }
-
   const EMO = [
     [/nasi/i, '🍚'], [/mie|mi /i, '🍜'], [/ayam/i, '🍗'], [/burger/i, '🍔'], [/pizza/i, '🍕'],
     [/bakso|soto|bubur/i, '🍲'], [/kopi|teh|jus|cendol|susu|es /i, '🥤'], [/pisang|apel|jeruk|pepaya|alpukat/i, '🍎'],
@@ -364,11 +368,12 @@
   function mealCard(m) {
     const kcal = sumItems(m.items).kcal;
     const names = m.items.map(i => esc(i.name)).join(', ');
+    const slot = slotOf(m);
     return `<article class="meal">
       ${m.thumb ? `<img src="${m.thumb}" alt="">` : `<div class="thumb">${mealEmoji(m.items)}</div>`}
       <div class="meal-body">
         <b>${names}</b>
-        <div class="muted">${m.time} · ${fmt(kcal)} kkal</div>
+        <div class="mrow2"><span class="badge">${slotIcon(slot)} ${slot}</span><span class="muted">${m.time} · ${fmt(kcal)} kkal</span></div>
         <div class="actions">
           <button class="ghost" data-act="editMeal" data-id="${m.id}">Ubah</button>
           <button class="ghost danger" data-act="delMeal" data-id="${m.id}">Hapus</button>
@@ -383,29 +388,46 @@
         <button class="btn full" data-go="profile">Buka Profil</button></section>`;
     }
     const t = calc(db.profile);
-    const s = sumItems((db.days[day] || []).flatMap(m => m.items));
     const meals = db.days[day] || [];
+    const s = sumItems(meals.flatMap(m => m.items));
     const left = t.kcal - s.kcal;
     const pct = Math.min(100, s.kcal / t.kcal * 100);
+    const C = 2 * Math.PI * 40;
     const isToday = day === ymd(new Date());
+    const dot = c => `<i style="background:${c}"></i>`;
     return `
-      <div class="datebar">
-        <button class="ghost" data-day="-1">‹</button>
-        <div><b>${dayLabel(day)}</b>${isToday ? '<div class="muted">Hari ini</div>' : ''}</div>
-        <button class="ghost" data-day="1" ${isToday ? 'disabled' : ''}>›</button>
+      <div class="hello">
+        <div><p class="muted">Halo 👋</p><b>${isToday ? 'Hari ini' : 'Riwayat'}</b></div>
+        <span class="streak">🔥 ${streak()} hari</span>
       </div>
-      <section class="card hero">
-        <div class="big"><b>${fmt(s.kcal)}</b><span>/ ${fmt(t.kcal)} kkal</span></div>
-        <div class="bar"><i style="width:${pct}%"></i></div>
-        <p class="muted">${left >= 0 ? `Sisa ${fmt(left)} kkal` : `Lebih ${fmt(-left)} kkal dari target`}</p>
-        ${macroRow('Protein', s.protein, t.protein)}
-        ${macroRow('Lemak', s.fat, t.fat)}
-        ${macroRow('Karbo', s.carbs, t.carbs)}
-        ${macroRow('Serat', s.fiber, t.fiber)}
+      <div class="dnav">
+        <button class="roundbtn" data-day="-1">‹</button>
+        <span>${dayLabel(day)}</span>
+        <button class="roundbtn" data-day="1" ${isToday ? 'disabled' : ''}>›</button>
+      </div>
+      <button class="search" data-go="katalog">🔍 <span>Cari makanan...</span></button>
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <p>${left >= 0 ? 'Sisa kalori hari ini' : 'Lebih dari target'}</p>
+            <div class="hero-num">${fmt(Math.abs(left))}</div>
+            <p>dari target ${fmt(t.kcal)} kkal</p>
+          </div>
+          <div class="ringwrap">
+            <svg viewBox="0 0 100 100"><circle class="rtrack" cx="50" cy="50" r="40"/><circle class="rfill" cx="50" cy="50" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
+            <b>${Math.round(pct)}%</b>
+          </div>
+        </div>
+        <div class="hero-pills">
+          <span class="hp">${dot('#3B82F6')}Protein ${fmt(s.protein)}/${fmt(t.protein)} g</span>
+          <span class="hp">${dot('#F59E0B')}Karbo ${fmt(s.carbs)}/${fmt(t.carbs)} g</span>
+          <span class="hp">${dot('#EC4899')}Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span>
+        </div>
       </section>
-      <button class="btn full" data-act="add">📸 Tambah makanan dari foto</button>
-      <h3>Makanan hari ini</h3>
-      ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><div class="emo">🥗</div><p><b>Belum ada makanan tercatat</b></p><p class="muted">Foto makananmu, AI bantu hitung kalorinya.</p></section>'}`;
+      <h3>Waktu makan</h3>
+      <div class="slots">${SLOTS.map(([n, e]) => `<button class="slot" data-act="slot" data-s="${n}"><span class="sicon">${e}</span><small>${n}</small></button>`).join('')}</div>
+      <div class="sec"><h3>Jurnal Makanan Hari Ini</h3><button class="link" data-go="journal">Lihat Semua</button></div>
+      ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><div class="emo">🍳</div><p><b>Yuk, catat sarapan pertamamu!</b></p><button class="btn full" data-act="slot" data-s="Sarapan">Catat Sarapan</button></section>'}`;
   }
 
   function chart(pts, tgt) {
@@ -421,7 +443,7 @@
     return `<svg class="chart" viewBox="0 0 ${W} ${H}"><polyline points="${line}"/>${tline}${dots}</svg>`;
   }
 
-  function viewWeight() {
+  function weightBlock() {
     const w = db.weights;
     const p = db.profile;
     let progress = '';
@@ -502,11 +524,156 @@
       </section>`;
   }
 
+  // ---------- Home, stats, catalog, journal ----------
+
+  const FILTERS = [['all', 'Semua'], ['local', 'Makanan Lokal'], ['protein', 'Tinggi Protein'], ['low', 'Rendah Kalori']];
+  let katFilter = 'all';
+  let katQ = '';
+  let katShown = [];
+  let katQty = {};
+  let katSeq = 0;
+  let katTimer;
+
+  function perPortion(f, qty = 1) {
+    const k = (f.grams || 100) / 100 * qty;
+    return { kcal: f.kcal * k, protein: f.protein * k, fat: f.fat * k, carbs: f.carbs * k, fiber: f.fiber * k };
+  }
+
+  function passesFilter(f) {
+    const p = perPortion(f);
+    if (katFilter === 'protein') return p.protein >= 10;
+    if (katFilter === 'low') return p.kcal <= 150;
+    return true;
+  }
+
+  function katBase(q) {
+    const all = q ? searchLocal(q) : FOOD_DB.map(f => ({ name: f[0], kcal: f[1], protein: f[2], fat: f[3], carbs: f[4], fiber: f[5], portion: f[6], grams: f[7], src: 'Lokal' }));
+    return all.filter(passesFilter);
+  }
+
+  function paintKat(list) {
+    const el = $('#katList');
+    if (!el) return;
+    katShown = list;
+    el.innerHTML = list.length ? list.map((f, i) => {
+      const qty = katQty[f.name] || 1;
+      const p = perPortion(f, qty);
+      return `<article class="fcard">
+        <div class="fthumb">${mealEmoji([{ name: f.name }])}</div>
+        <div class="fbody">
+          <b>${esc(f.name)}</b>
+          <div class="muted">${qty > 1 ? `${qty} × ` : ''}${esc(f.portion || `${f.grams || 100} g`)} · ${fmt(p.kcal)} kkal</div>
+          <div class="mbadges"><span class="mb pro">P ${r1(p.protein)} g</span><span class="mb carb">K ${r1(p.carbs)} g</span><span class="mb fat">L ${r1(p.fat)} g</span></div>
+          <div class="fact">
+            <div class="stepper"><button data-act="qty" data-i="${i}" data-d="-1">−</button><span>${qty}</span><button data-act="qty" data-i="${i}" data-d="1">+</button></div>
+            <button class="addb" data-act="quick" data-i="${i}" aria-label="Tambah ke jurnal">+</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('') : '<p class="muted">Makanan tidak ditemukan. Coba kata lain atau Input Manual.</p>';
+  }
+
+  function onKatQuery(text) {
+    katQ = text.trim();
+    const seq = ++katSeq;
+    clearTimeout(katTimer);
+    const local = katBase(katQ);
+    paintKat(local);
+    const note = $('#katNote');
+    if (note) note.textContent = '';
+    if (katQ.length < 3 || katFilter === 'local') return;
+    katTimer = setTimeout(async () => {
+      if (tab !== 'katalog') return;
+      try {
+        const net = (await searchOff(katQ)).filter(passesFilter);
+        if (seq === katSeq) paintKat(local.concat(net));
+      } catch (e) {
+        if (seq === katSeq && $('#katNote')) $('#katNote').textContent = 'Pencarian internet tidak tersedia. Hasil lokal tetap bisa dipakai.';
+      }
+    }, 500);
+  }
+
+  function quickAdd(i) {
+    const f = katShown[i];
+    if (!f) return;
+    const qty = katQty[f.name] || 1;
+    const p = perPortion(f, qty);
+    const item = {
+      name: qty > 1 ? `${f.name} (${qty} porsi)` : f.name,
+      kcal: Math.round(p.kcal), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), fiber: r1(p.fiber),
+    };
+    (db.days[day] ||= []).push({ id: uid(), time: nowTime(), slot: slotNow(), thumb: '', items: [item] });
+    save();
+    toast(`${f.name} (+${fmt(p.kcal)} kkal) ditambahkan!`);
+  }
+
+  function streak() {
+    let d = ymd(new Date());
+    if (!db.days[d]) d = shiftDay(d, -1);
+    let n = 0;
+    while (db.days[d]) {
+      n++;
+      d = shiftDay(d, -1);
+    }
+    return n;
+  }
+
+  function viewKatalog() {
+    const pills = FILTERS.map(([k, l]) => `<button class="pill ${katFilter === k ? 'on' : ''}" data-act="kfilter" data-f="${k}">${l}</button>`).join('')
+      + '<button class="pill" data-act="add">Input Manual</button>';
+    return `
+      <button class="promo" data-act="add">
+        <div><b>Foto makanan</b><p>AI bantu hitung kalorinya</p></div>
+        <span class="promo-btn">📸 Buka</span>
+      </button>
+      <input id="katQ" class="field" type="search" placeholder="Cari makanan, misal: nasi goreng" value="${esc(katQ)}">
+      <div class="pills">${pills}</div>
+      <p id="katNote" class="muted"></p>
+      <div id="katList"></div>`;
+  }
+
+  function viewStats() {
+    const today = ymd(new Date());
+    const days = [6, 5, 4, 3, 2, 1, 0].map(n => shiftDay(today, -n));
+    const kc = days.map(s => sumItems((db.days[s] || []).flatMap(m => m.items)).kcal);
+    const logged = kc.filter(v => v > 0);
+    const avg = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
+    const target = db.profile ? calc(db.profile).kcal : 0;
+    const max = Math.max(target, ...kc, 1) * 1.1;
+    const W = 320, H = 170, B = 26, gap = (W - 7 * B) / 7;
+    const y = v => H - 24 - v / max * (H - 30);
+    const bars = kc.map((v, i) => {
+      const x = gap / 2 + i * (B + gap);
+      const ok = target && v > 0 && v <= target;
+      return `<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="${B}" height="${(H - 24 - y(v)).toFixed(1)}" rx="8" fill="${ok ? '#F97316' : '#E7E5E4'}"/>
+        <text x="${(x + B / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="axis">${parseYmd(days[i]).toLocaleDateString('id-ID', { weekday: 'short' })}</text>`;
+    }).join('');
+    const tline = target ? `<line class="tgt" x1="0" x2="${W}" y1="${y(target).toFixed(1)}" y2="${y(target).toFixed(1)}"/>` : '';
+    return `
+      <section class="card">
+        <h3>Kalori 7 hari terakhir</h3>
+        <p class="muted">${logged.length ? `Rata-rata ${fmt(avg)} kkal per hari (hari yang dicatat)` : 'Belum ada catatan minggu ini'}</p>
+        <svg class="chart" viewBox="0 0 ${W} ${H}">${tline}${bars}</svg>
+        ${db.profile ? '' : '<p class="muted">Isi profil untuk melihat garis target.</p>'}
+      </section>
+      ${weightBlock()}`;
+  }
+
+  function viewJournal() {
+    const keys = Object.keys(db.days).sort().reverse().slice(0, 30);
+    if (!keys.length) return '<section class="card empty"><div class="emo">📋</div><p><b>Jurnalmu masih kosong</b></p><p class="muted">Catatan makan tiap hari akan muncul di sini.</p></section>';
+    return keys.map(s => {
+      const k = sumItems(db.days[s].flatMap(m => m.items)).kcal;
+      return `<div class="sec"><h3>${dayLabel(s)}</h3><span class="muted">${fmt(k)} kkal</span></div>${db.days[s].map(mealCard).join('')}`;
+    }).join('');
+  }
+
   function render() {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     $('#subtitle').textContent = db.profile ? `Target ${fmt(calc(db.profile).kcal)} kkal per hari` : 'Atur profil untuk mulai';
-    const view = { today: viewToday, weight: viewWeight, profile: viewProfile }[tab]();
+    const view = { today: viewToday, stats: viewStats, katalog: viewKatalog, journal: viewJournal, profile: viewProfile }[tab]();
     $('#view').innerHTML = view;
+    if (tab === 'katalog') paintKat(katBase(katQ));
   }
 
   // ---------- Sheet (add / edit a meal) ----------
@@ -521,8 +688,8 @@
     sh = null;
   }
 
-  function openAdd() {
-    sh = { mode: 'new', id: uid(), day, time: nowTime(), thumb: '', b64: '', hint: '', items: [] };
+  function openAdd(slot) {
+    sh = { mode: 'new', id: uid(), day, time: nowTime(), slot: slot || slotNow(), thumb: '', b64: '', hint: '', items: [] };
     openSheet('Tambah makanan');
     renderSheet();
   }
@@ -531,7 +698,7 @@
     const f = findMeal(id);
     if (!f) return;
     sh = {
-      mode: 'edit', id, day: f.day, time: f.meal.time, thumb: f.meal.thumb || '', b64: '', hint: '',
+      mode: 'edit', id, day: f.day, time: f.meal.time, slot: slotOf(f.meal), thumb: f.meal.thumb || '', b64: '', hint: '',
       items: f.meal.items.map(i => ({ ...i })),
     };
     openSheet('Ubah makanan');
@@ -560,6 +727,7 @@
         </div>
       </div>`).join('');
     $('#sheetBody').innerHTML = `
+      <label>Sesi makan<select id="slotSel">${SLOTS.map(s => `<option ${s[0] === sh.slot ? 'selected' : ''}>${s[0]}</option>`).join('')}</select></label>
       ${sh.thumb ? `<img class="preview" src="${sh.thumb}" alt="">` : ''}
       <label>Foto makanan<input id="photoIn" type="file" accept="image/*"></label>
       <label>Keterangan (opsional)<textarea id="hint" rows="2" placeholder="Contoh: nasi 1 piring, ayam goreng 1 potong, es teh manis">${esc(sh.hint)}</textarea></label>
@@ -597,7 +765,7 @@
       .filter(i => i.name.trim() || i.kcal > 0)
       .map(i => ({ name: i.name.trim() || 'Makanan', kcal: Math.round(i.kcal), protein: r1(i.protein), fat: r1(i.fat), carbs: r1(i.carbs), fiber: r1(i.fiber) }));
     if (!items.length) return toast('Tambah minimal satu item');
-    const meal = { id: sh.id, time: sh.time, thumb: sh.thumb, items };
+    const meal = { id: sh.id, time: sh.time, slot: sh.slot, thumb: sh.thumb, items };
     if (sh.mode === 'edit') {
       db.days[sh.day] = db.days[sh.day].map(m => (m.id === sh.id ? meal : m));
     } else {
@@ -702,6 +870,16 @@
     }
     switch (d.act) {
       case 'add': return openAdd();
+      case 'slot': return openAdd(d.s);
+      case 'quick': return quickAdd(Number(d.i));
+      case 'qty': {
+        const f = katShown[Number(d.i)];
+        if (f) katQty[f.name] = Math.min(10, Math.max(1, (katQty[f.name] || 1) + Number(d.d)));
+        return paintKat(katShown);
+      }
+      case 'kfilter':
+        katFilter = d.f;
+        return render();
       case 'editMeal': return openEdit(d.id);
       case 'delMeal': return delMeal(d.id);
       case 'closeSheet': return closeSheet();
@@ -732,6 +910,10 @@
     else if (e.target.id === 'aiForm') saveAi(e.target);
   });
 
+  document.addEventListener('input', e => {
+    if (e.target.id === 'katQ') onKatQuery(e.target.value);
+  });
+
   document.addEventListener('change', e => {
     if (e.target.name === 'provider') e.target.form.model.value = PROVIDERS[e.target.value].model;
   });
@@ -750,6 +932,10 @@
     }
   });
   body.addEventListener('change', async e => {
+    if (e.target.id === 'slotSel') {
+      sh.slot = e.target.value;
+      return;
+    }
     const f = e.target.files && e.target.files[0];
     if (e.target.id !== 'photoIn' || !f) return;
     try {
