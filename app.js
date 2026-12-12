@@ -824,7 +824,7 @@
     pullA: { n: 'Pull A', l: ['latPulldown', 'row', 'shrug', 'curl', 'hammer'] },
     pullB: { n: 'Pull B', l: ['pullUp', 'deadlift', 'tbar', 'dbRow', 'bbCurl', 'cableCurl'] },
     legA: { n: 'Leg A', l: ['legPress', 'rdl', 'legCurl', 'legExt', 'calf', 'plank'] },
-    legB: { n: 'Leg B', l: ['goblet', 'lunge', 'legCurl', 'seatedCalf', 'kneeRaise', 'crunch'] },
+    legB: { n: 'Leg B', l: ['squat', 'lunge', 'legCurl', 'seatedCalf', 'kneeRaise', 'crunch'] },
     upper: { n: 'Upper campuran', l: ['bench', 'latPulldown', 'shoulderPress', 'row', 'curl', 'triPush'] },
     chest: { n: 'Chest', l: ['bench', 'inclineDb', 'decline', 'fly', 'crossover', 'pushUp'] },
     back: { n: 'Back', l: ['latPulldown', 'pullUp', 'deadlift', 'row', 'tbar', 'dbRow'] },
@@ -864,6 +864,7 @@
     bbCurl: ['biceps', 0], curl: ['biceps', 1], hammer: ['biceps', 2], preacher: ['biceps', 3], cableCurl: ['biceps', 4],
     triPush: ['triceps', 0], skull: ['triceps', 1], dips: ['triceps', 2], overheadTri: ['triceps', 3], cgbp: ['triceps', 4],
     crunch: ['abs', 0], legRaise: ['abs', 0], hangingLegRaise: ['abs', 0], plank: ['abs', 0], russianTwist: ['abs', 0],
+    kneeRaise: ['abs', 0], goblet: ['legs', 0], chestPress: ['chest', 0], inclineChest: ['chest', 1], dbBench: ['chest', 1], seatedRow: ['back', 3],
   };
 
   function shotStyle(id) {
