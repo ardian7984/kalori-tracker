@@ -562,6 +562,10 @@
     return ph;
   }
 
+  const IF_EAT_PHASE = [0, 'Jendela makan', '🍽️', 'Insulin naik, tubuh memakai energi dari makanan dan menyimpan cadangan.'];
+  const ifNowPhase = st => (st.fasting ? ifPhaseOf(st.fastHours) : IF_EAT_PHASE);
+  const ifNowLabel = st => `${ifNowPhase(st)[1]} · jam ${Math.floor(st.fasting ? st.fastHours : st.eatHours)}`;
+
   function ifState(now = new Date()) {
     const s = ifCfg();
     const plan = ifPlanOf(s.plan);
@@ -576,6 +580,7 @@
       left: fasting ? fastEnd - now : eatEnd - now,
       pct: fasting ? (now - start) / (fastEnd - start) : (now - fastEnd) / (eatEnd - fastEnd),
       fastHours: (now - start) / 36e5,
+      eatHours: Math.max(0, (now - fastEnd) / 36e5),
     };
   }
 
@@ -592,7 +597,7 @@
       </section>`;
     }
     const st = ifState();
-    const ph = st.fasting ? ifPhaseOf(st.fastHours) : IF_PHASES[0];
+    const ph = ifNowPhase(st);
     const C = 2 * Math.PI * 40;
     const cheer = st.fasting ? ifCheer() : 'Jendela makan dibuka, selamat makan! 🎉';
     return `<section class="ifcard ${st.fasting ? 'fast' : 'eat'}" id="ifCard">
@@ -611,7 +616,7 @@
           <b id="ifPct">${Math.round(st.pct * 100)}%</b>
         </div>
       </div>
-      <div class="ifphase"><span id="ifIcon">${ph[2]}</span><div><b id="ifPhase">${ph[1]} · jam ${Math.floor(st.fastHours)}</b><small id="ifDesc">${ph[3]}</small></div></div>
+      <div class="ifphase"><span id="ifIcon">${ph[2]}</span><div><b id="ifPhase">${ifNowLabel(st)}</b><small id="ifDesc">${ph[3]}</small></div></div>
       <p class="ifcheer" id="ifCheer">${cheer}</p>
       <button class="ghost full" data-act="if">Lihat fase & atur</button>
     </section>`;
@@ -687,7 +692,7 @@
   function paintIf(st) {
     const t = $('#ifTimer');
     if (!t) return stopIfTick();
-    const ph = st.fasting ? ifPhaseOf(st.fastHours) : IF_PHASES[0];
+    const ph = ifNowPhase(st);
     t.textContent = dur(st.left);
     const C = 2 * Math.PI * 40;
     const ring = $('#ifRing');
@@ -695,7 +700,7 @@
     const pct = $('#ifPct');
     if (pct) pct.textContent = `${Math.round(st.pct * 100)}%`;
     const phEl = $('#ifPhase');
-    if (phEl) phEl.textContent = `${ph[1]} · jam ${Math.floor(st.fastHours)}`;
+    if (phEl) phEl.textContent = ifNowLabel(st);
     const ico = $('#ifIcon');
     if (ico) ico.textContent = ph[2];
     const desc = $('#ifDesc');
