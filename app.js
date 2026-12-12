@@ -47,7 +47,7 @@
 
   let db = load();
   let tab = db.profile ? 'today' : 'profile';
-  let day = ymd(new Date());
+  let day;
   let sh = null; // state of the open add/edit sheet
 
   const $ = s => document.querySelector(s);
@@ -59,6 +59,7 @@
   const r1 = n => Math.round(n * 10) / 10;
   const fmt = n => Math.round(n).toLocaleString('id-ID');
   const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  day = ymd(new Date());
   const parseYmd = s => {
     const [y, m, d] = s.split('-').map(Number);
     return new Date(y, m - 1, d);
