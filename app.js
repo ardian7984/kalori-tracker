@@ -160,10 +160,10 @@
       if (!r.ok) throw new Error(j.error?.message || 'Gagal menghubungi Anthropic');
       raw = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
     } else {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ai.model)}:generateContent?key=${encodeURIComponent(ai.key)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ai.model)}:generateContent`;
       const r = await fetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': ai.key },
         body: JSON.stringify({
           contents: [{ parts: [{ text }, { inline_data: { mime_type: 'image/jpeg', data: b64 } }] }],
           generationConfig: { responseMimeType: 'application/json' },
