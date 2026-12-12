@@ -481,7 +481,7 @@
         ${logs.length ? '<button class="ghost danger" data-act="delWater">Batalkan</button>' : ''}
       </div>
       <p class="muted">Minuman tanpa kalori juga dihitung sebagai cairan:</p>
-      <div class="pills">${WATER_DRINKS.map(([n, g, e]) => `<button class="pill" data-act="water" data-ml="${g}" data-n="${n}">${e} ${n}</button>`).join('')}</div>
+      <div class="pills wrap">${WATER_DRINKS.map(([n, g, e]) => `<button class="pill" data-act="water" data-ml="${g}" data-n="${n}">${e} ${n}</button>`).join('')}</div>
       <p class="muted">Target ${fmt(t)} ml dihitung ${db.profile.target ? 'dari berat badan disesuaikan' : 'dari berat badan'} × 33 ml/kg, ditambah bonus aktivitas. Pedoman 30–35 ml/kg, teh dan kopi tanpa gula tetap dihitung.</p>
     </section>`;
   }

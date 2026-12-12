@@ -223,6 +223,7 @@ p { margin: 6px 0; }
 .pills::-webkit-scrollbar { display: none; }
 .pill { flex: none; border: 0; background: var(--card); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, .04); }
 .pill.on { background: var(--brand); color: #fff; }
+.pills.wrap { flex-wrap: wrap; overflow: visible; }
 
 .fcard { display: flex; gap: 12px; background: var(--card); border-radius: 24px; padding: 12px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, .05); }
 .fthumb { width: 84px; height: 84px; border-radius: 18px; background: linear-gradient(135deg, #FFEDD5, #FED7AA); display: grid; place-items: center; font-size: 38px; flex: none; }
