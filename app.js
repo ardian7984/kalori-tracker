@@ -188,7 +188,7 @@
   const MD_SKIP = new Set([
     'nasi berkat (nasi rames)', 'bakso dengan mi', 'bakwan sayur goreng', 'bakwan kawi',
     'rendang daging', 'ayam goreng paha dengan kulit', 'ayam bakar tanpa kulit', 'telur goreng',
-    'siomay', 'sayur bayam rebus',
+    'siomay', 'sayur bayam rebus', 'ayam goreng tepung',
   ]);
 
   (() => {
