@@ -7,6 +7,7 @@ Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat g
 - Profil dengan kalkulator BMR (Mifflin-St Jeor) dan TDEE, target kalori harian, serta target protein, lemak, karbohidrat dan serat
 - Analisis foto makanan dengan AI (Google Gemini atau Anthropic Claude), hasilnya bisa diedit sebelum disimpan
 - Catatan makanan per hari, dengan navigasi tanggal
+- Catatan air minum harian: target 33 ml per kg berat badan (pedoman 30–35 ml/kg) ditambah bonus aktivitas, dan minuman tanpa kalori seperti teh atau kopi tanpa gula, americano dan long black ikut dihitung
 - Catatan berat badan, progres ke target berat, dan grafik
 - Bisa dipasang ke Layar Utama iPhone (PWA)
 

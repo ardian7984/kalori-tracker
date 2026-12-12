@@ -77,6 +77,10 @@
     ['Bakwan sayur goreng', 300, 5, 18, 30, 3, '1 buah', 40],
     ['Bakwan kawi', 300, 5, 18, 30, 3, '1 porsi', 60],
     ['Air putih', 0, 0, 0, 0, 0, '1 gelas', 250],
+    ['Teh tanpa gula', 1, 0, 0, 0.2, 0, '1 gelas', 200],
+    ['Kopi tanpa gula', 2, 0.1, 0, 0, 0, '1 gelas', 200],
+    ['Americano', 2, 0.1, 0, 0.3, 0, '1 gelas', 240],
+    ['Long black', 2, 0.1, 0, 0.2, 0, '1 gelas', 180],
   ];
 
   const CATS = [
@@ -98,6 +102,7 @@
     profile: null,
     days: {},
     weights: [],
+    water: {},
     ai: { provider: 'gemini', model: PROVIDERS.gemini.model, key: '' },
   });
 
@@ -427,10 +432,74 @@
           <span class="hp">${dot('#EC4899')}Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span>
         </div>
       </section>
+      ${waterCard()}
       <h3>Waktu makan</h3>
       <div class="slots">${SLOTS.map(([n, e]) => `<button class="slot" data-act="slot" data-s="${n}"><span class="sicon">${e}</span><small>${n}</small></button>`).join('')}</div>
       <div class="sec"><h3>Jurnal Makanan Hari Ini</h3><button class="link" data-go="journal">Lihat Semua</button></div>
       ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><div class="emo">🍳</div><p><b>Yuk, catat sarapan pertamamu!</b></p><button class="btn full" data-act="slot" data-s="Sarapan">Catat Sarapan</button></section>'}`;
+  }
+
+  // Pedoman: 30–35 ml per kg berat badan per hari (Halodoc, mediaperawat 30 cc/kgBB),
+  // ditambah 300–500 ml bila berolahraga. Teh dan kopi tanpa gula ikut dihitung sebagai cairan (Mayo Clinic).
+  const WATER_DRINKS = [
+    ['Air putih', 250, '💧'],
+    ['Teh tanpa gula', 200, '🍵'],
+    ['Kopi tanpa gula', 200, '☕'],
+    ['Americano', 240, '☕'],
+    ['Long black', 180, '☕'],
+  ];
+
+  function waterTarget(p) {
+    const bmi = p.weight / Math.pow(p.height / 100, 2);
+    // Pada berat berlebih, dipakai berat badan disesuaikan (berat target + 25% kelebihan).
+    const bw = bmi >= 25 && p.target && p.target < p.weight ? p.target + 0.25 * (p.weight - p.target) : p.weight;
+    let ml = bw * 33;
+    if (p.activity >= 1.725) ml += 500;
+    else if (p.activity >= 1.55) ml += 400;
+    else if (p.activity >= 1.375) ml += 300;
+    return Math.min(4000, Math.max(1500, Math.round(ml / 50) * 50));
+  }
+
+  function waterOf(d) {
+    return (db.water[d] || []).reduce((t, w) => t + w.ml, 0);
+  }
+
+  function waterCard() {
+    const t = waterTarget(db.profile);
+    const logs = db.water[day] || [];
+    const ml = waterOf(day);
+    const pct = Math.min(100, ml / t * 100);
+    return `<section class="card">
+      <div class="whead">
+        <div><h3>Air minum</h3><p class="muted">${fmt(ml)} / ${fmt(t)} ml · ${r1(ml / 250)} gelas</p></div>
+        <b class="wpct">${Math.round(pct)}%</b>
+      </div>
+      <div class="bar"><i style="width:${pct.toFixed(1)}%;background:#38BDF8"></i></div>
+      <div class="row" style="margin-top:10px">
+        <button class="ghost" data-act="water" data-ml="250" data-n="Air putih">+250 ml</button>
+        <button class="ghost" data-act="water" data-ml="500" data-n="Air putih">+500 ml</button>
+        ${logs.length ? '<button class="ghost danger" data-act="delWater">Batalkan</button>' : ''}
+      </div>
+      <p class="muted">Minuman tanpa kalori juga dihitung sebagai cairan:</p>
+      <div class="pills">${WATER_DRINKS.map(([n, g, e]) => `<button class="pill" data-act="water" data-ml="${g}" data-n="${n}">${e} ${n}</button>`).join('')}</div>
+      <p class="muted">Target ${fmt(t)} ml dihitung ${db.profile.target ? 'dari berat badan disesuaikan' : 'dari berat badan'} × 33 ml/kg, ditambah bonus aktivitas. Pedoman 30–35 ml/kg, teh dan kopi tanpa gula tetap dihitung.</p>
+    </section>`;
+  }
+
+  function addWater(ml, name) {
+    (db.water[day] ||= []).push({ id: uid(), name, ml, time: nowTime() });
+    save();
+    render();
+    toast(`${name} +${fmt(ml)} ml`);
+  }
+
+  function delWater() {
+    const logs = db.water[day] || [];
+    const last = logs.pop();
+    if (!db.water[day].length) delete db.water[day];
+    save();
+    render();
+    toast(last ? `${last.name} ${fmt(last.ml)} ml dibatalkan` : 'Tidak ada catatan air');
   }
 
   function chart(pts, tgt) {
@@ -484,6 +553,7 @@
       <div class="stat"><span>BMR (Mifflin-St Jeor)</span><b>${fmt(t.bmr)} kkal</b></div>
       <div class="stat"><span>TDEE</span><b>${fmt(t.tdee)} kkal</b></div>
       <div class="stat"><span>Target harian</span><b>${fmt(t.kcal)} kkal</b></div>
+      <div class="stat"><span>Air minum</span><b>${fmt(waterTarget(p))} ml</b></div>
       ${note}
       <p class="muted">Protein ${t.protein} g · Lemak ${t.fat} g · Karbo ${t.carbs} g · Serat ${t.fiber} g</p></section>`;
   }
@@ -917,6 +987,8 @@
         return onFoodQuery(d.q);
       case 'addFood': return addFood(Number(d.i));
       case 'saveMeal': return saveMeal();
+      case 'water': return addWater(Number(d.ml), d.n);
+      case 'delWater': return delWater();
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
         save();
