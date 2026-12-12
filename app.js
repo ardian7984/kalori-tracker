@@ -282,6 +282,14 @@
     ['Larutan Cap Kaki Tiga', 38, 0, 0, 9.5, 0, '1 kaleng (320 ml)', 320],
     ['Coca-Cola / Sprite / Fanta', 45, 0, 0, 11.3, 0, '1 kaleng (330 ml)', 330],
     ['Coca-Cola Zero / Sprite Zero', 0, 0, 0, 0, 0, '1 kaleng (330 ml)', 330],
+    ['Kopi Montblanc', 90, 1.2, 3.5, 12, 0, '1 cup (250 ml)', 250],
+    ['Dirty latte', 70, 2, 3.3, 8, 0, '1 cup (300 ml)', 300],
+    ['Mocktail kopi', 40, 0.3, 0.2, 9.5, 0, '1 gelas (350 ml)', 350],
+    ['Softdough cranberry cheese', 280, 8, 10, 40, 2, '1 potong (100 g)', 100],
+    ['Roti sourdough', 250, 9, 2, 50, 2.5, '1 potong (60 g)', 60],
+    ['Roti sourdough gandum utuh', 230, 10, 1.8, 44, 4, '1 potong (60 g)', 60],
+    ['Roti sourdough biji-bijian', 265, 10, 5, 45, 3.5, '1 potong (60 g)', 60],
+    ['Cookies cream', 480, 5, 22, 63, 1.5, '1 buah (15 g)', 15],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -588,6 +596,7 @@
   // ---------- Views ----------
 
   const EMO = [
+    [/montblanc|dirty latte|mocktail/i, '🥤'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
     [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
     [/whey|isolate|isolene|l-men|evolene|rimbalife|provus|vectorlabs|gold standard|muscle first|truiso/i, '🥛'],
     [/chitato|qtela|kusuka|pringles|keripik/i, '🍟'],
