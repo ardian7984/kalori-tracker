@@ -310,6 +310,11 @@
     ['Roti sisir', 350, 5, 10, 55, 1, '1 potong (30 g)', 30],
     ['Roti bakar', 320, 6, 12, 46, 1, '1 porsi (100 g)', 100],
     ['Roti bagelen', 400, 9, 12, 60, 2, '1 keping (25 g)', 25],
+    ['Sosis goreng', 300, 12, 25, 5, 0, '1 buah (50 g)', 50],
+    ['Sayur sop ceker', 65, 4, 3, 5, 1.2, '1 mangkuk (300 g)', 300],
+    ['Sayur sop ayam', 55, 4, 2, 5, 1.2, '1 mangkuk (300 g)', 300],
+    ['Sayur sop daging', 70, 5, 3.5, 5, 1.2, '1 mangkuk (300 g)', 300],
+    ['Tahu crispy', 250, 12, 14, 20, 0.8, '1 porsi (100 g)', 100],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -633,6 +638,7 @@
 
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
+    [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
     [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
     [/whey|isolate|isolene|l-men|evolene|rimbalife|provus|vectorlabs|gold standard|muscle first|truiso/i, '🥛'],
@@ -1667,10 +1673,6 @@
     const pills = FILTERS.map(([k, l]) => `<button class="pill ${katFilter === k ? 'on' : ''}" data-act="kfilter" data-f="${k}">${l}</button>`).join('')
       + '<button class="pill" data-act="add">Input Manual</button>';
     return `
-      <button class="promo" data-act="addCam">
-        <div><b>Foto makanan</b><p>Fitur utama: foto, kalori terisi otomatis</p></div>
-        <span class="promo-btn">📷 Buka</span>
-      </button>
       <div class="camrow" style="margin-bottom:14px">
         <button class="cambtn" data-act="addCam">📷 Kamera</button>
         <button class="cambtn alt" data-act="addGal">🖼️ Galeri</button>
