@@ -1,13 +1,13 @@
 {
-  "name": "Kalori Tracker",
-  "short_name": "Kalori",
+  "name": "CalTrek",
+  "short_name": "CalTrek",
   "description": "Pelacak kalori harian dengan analisis foto makanan",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fdf5ec",
-  "theme_color": "#f97316",
+  "background_color": "#0D0E0D",
+  "theme_color": "#0D0E0D",
   "icons": [
     { "src": "apple-touch-icon.png", "sizes": "any", "type": "image/png" }
   ]

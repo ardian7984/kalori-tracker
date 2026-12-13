@@ -707,9 +707,10 @@
     const isToday = day === ymd(new Date());
     const dot = c => `<i style="background:${c}"></i>`;
     return `
+      <div class="athletic-headline">YOUR NUTRITION JOURNEY<br><em>STARTS NOW.</em></div>
       <div class="hello">
-        <div><p class="muted">Halo 👋</p><b>${isToday ? 'Hari ini' : 'Riwayat'}</b></div>
-        <span class="streak">🔥 ${streak()} hari</span>
+        <div><p class="muted">Halo, Ardian</p><b>${isToday ? 'Hari ini' : 'Riwayat'}</b></div>
+        <span class="streak">${streak()} hari konsisten</span>
       </div>
       <div class="dnav">
         <button class="roundbtn" data-day="-1">‹</button>
@@ -735,6 +736,7 @@
           <span class="hp">${dot('#EC4899')}Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span>
         </div>
       </section>
+      <div class="quick-actions"><button data-act="add"><span>＋</span>Catat makanan</button><button data-act="water" data-ml="250" data-n="Air putih"><span>◉</span>Air +250 ml</button><button data-go="stats"><span>◷</span>Makro</button></div>
       ${camCard()}
       ${dayRecap()}
       ${ifDone()}
@@ -1779,12 +1781,15 @@
   }
 
   function viewJournal() {
-    const keys = Object.keys(db.days).sort().reverse().slice(0, 30);
-    if (!keys.length) return '<section class="card empty"><div class="emo">📋</div><p><b>Jurnalmu masih kosong</b></p><p class="muted">Catatan makan tiap hari akan muncul di sini.</p></section>';
-    return keys.map(s => {
-      const k = sumItems(db.days[s].flatMap(m => m.items)).kcal;
-      return `<div class="sec"><h3>${dayLabel(s)}</h3><span class="muted">${fmt(k)} kkal</span></div>${db.days[s].map(mealCard).join('')}`;
-    }).join('');
+    const date = parseYmd(day);
+    const first = shiftDay(day, -((date.getDay() + 6) % 7));
+    const days = Array.from({ length: 7 }, (_, i) => shiftDay(first, i));
+    const meals = db.days[day] || [];
+    const total = sumItems(meals.flatMap(m => m.items)).kcal;
+    return `<section class="calendar-head"><p class="eyebrow">RIWAYAT & PROGRES</p><h2>My Calendar</h2><label>Pilih tanggal<input type="date" id="calendarDate" value="${day}" max="${ymd(new Date())}"></label></section>
+      <div class="calendar-week">${days.map(d => `<button data-calendar="${d}" class="${d === day ? 'selected' : ''}" ${d > ymd(new Date()) ? 'disabled' : ''}><small>${parseYmd(d).toLocaleDateString('id-ID', {weekday:'short'})}</small><b>${parseYmd(d).getDate()}</b><i class="${(db.days[d] || []).length ? 'logged' : ''}"></i></button>`).join('')}</div>
+      <div class="sec"><h3>${dayLabel(day)}</h3><span class="muted">${fmt(total)} kkal</span></div>
+      ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><p><b>Belum ada catatan makanan</b></p><p class="muted">Mulai catat makanan untuk hari ini.</p></section>'}`;
   }
 
   function render() {
@@ -1991,6 +1996,8 @@
   // ---------- Events ----------
 
   document.addEventListener('click', e => {
+    const calendarButton = e.target.closest('[data-calendar]');
+    if (calendarButton) { day = calendarButton.dataset.calendar; render(); return; }
     if (e.target.id === 'sheet') return closeSheet();
     const el = e.target.closest('[data-tab],[data-go],[data-day],[data-act]');
     if (!el) return;
@@ -2075,6 +2082,7 @@
   });
 
   document.addEventListener('change', e => {
+    if (e.target.id === 'calendarDate' && e.target.value && e.target.value <= ymd(new Date())) { day = e.target.value; render(); }
     if (e.target.name === 'provider') e.target.form.model.value = PROVIDERS[e.target.value].model;
   });
 
@@ -2108,6 +2116,62 @@
       toast(err.message);
     }
   });
+
+  // Replace decorative emoji in generated views with matching monochrome vector marks.
+  const pictographs = /\p{Extended_Pictographic}(?:\uFE0F|\uFE0E|\u200D\p{Extended_Pictographic})*/gu;
+  function vectorize(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      if (!pictographs.test(node.data)) { pictographs.lastIndex = 0; return; }
+      pictographs.lastIndex = 0;
+      const fragment = document.createDocumentFragment();
+      let last = 0;
+      for (const match of node.data.matchAll(pictographs)) {
+        fragment.append(document.createTextNode(node.data.slice(last, match.index)));
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('class', 'inline-icon');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', /💧|🥤|☕|🍵/.test(match[0]) ? 'M12 3C9 8 5 11 5 15a7 7 0 0 0 14 0c0-4-4-7-7-12Z' : /🔥|⚡/.test(match[0]) ? 'M13 2 5 14h6l-1 8 9-13h-6z' : 'M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4');
+        svg.append(path); fragment.append(svg);
+        last = match.index + match[0].length;
+      }
+      fragment.append(document.createTextNode(node.data.slice(last)));
+      node.replaceWith(fragment);
+    });
+  }
+  const iconObserver = new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+    if (node.nodeType === Node.ELEMENT_NODE) vectorize(node);
+  })));
+  iconObserver.observe(document.getElementById('view'), { childList: true, subtree: true });
+  iconObserver.observe(document.getElementById('sheetBody'), { childList: true, subtree: true });
+
+  const splash = document.getElementById('splash');
+  const slider = document.getElementById('slideStart');
+  if (sessionStorage.getItem('caltrek.started')) splash.classList.add('hidden');
+  const startApp = () => {
+    sessionStorage.setItem('caltrek.started', '1');
+    splash.classList.add('leaving');
+    setTimeout(() => splash.classList.add('hidden'), 350);
+  };
+  let dragStart = null;
+  slider.addEventListener('pointerdown', e => { dragStart = e.clientX; slider.setPointerCapture(e.pointerId); });
+  slider.addEventListener('pointermove', e => {
+    if (dragStart === null) return;
+    const distance = Math.max(0, Math.min(slider.clientWidth - 52, e.clientX - dragStart));
+    slider.querySelector('.slide-handle').style.transform = `translateX(${distance}px)`;
+  });
+  slider.addEventListener('pointerup', e => {
+    if (dragStart === null) return;
+    const distance = e.clientX - dragStart;
+    dragStart = null;
+    slider.querySelector('.slide-handle').style.transform = '';
+    if (distance > slider.clientWidth * 0.7 || Math.abs(distance) < 8) startApp();
+  });
+  slider.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startApp(); } });
 
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

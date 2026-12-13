@@ -3,29 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Kalori Tracker</title>
-  <meta name="theme-color" content="#FAF8F5">
+  <title>CalTrek</title>
+  <meta name="theme-color" content="#0D0E0D">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Kalori">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css?v=32">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css?v=33">
   <script>
     window.addEventListener('error', function (e) {
       var v = document.getElementById('view');
       if (v) v.innerHTML = '<section class="card"><p>Aplikasi gagal dimuat: ' + e.message + '</p><p class="muted">Tutup tab lalu buka lagi, atau hapus ikon lama di Layar Utama dan pasang ulang.</p></section>';
     });
   </script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
   <div class="app">
+    <section class="splash" id="splash" aria-label="Selamat datang di CalTrek">
+      <div class="splash-brand"><span class="bolt">ϟ</span> CalTrek</div>
+      <div class="splash-content"><p class="eyebrow">YOUR JOURNEY STARTS HERE</p><h2>TRACK SMARTER,<br><em>STRONGER</em><br>EVERY DAY.</h2><p>Pantau kalori harianmu, capai target tubuh ideal, dan jadilah versi terbaik dirimu.</p>
+        <button type="button" class="slide-start" id="slideStart" aria-label="Mulai aplikasi"><span class="slide-handle">→</span><b>Slide to Start</b><span>››</span></button>
+      </div>
+    </section>
     <header class="top">
       <div class="brand">
-        <span class="logo">🥗</span>
+        <span class="logo" aria-hidden="true">ϟ</span>
         <div>
-          <h1>Kalori Tracker</h1>
+          <h1>CalTrek</h1>
           <small id="subtitle">Makan sehat, hidup ceria</small>
         </div>
       </div>
@@ -34,12 +40,12 @@
     <main id="view"></main>
 
     <nav class="tabs">
-      <button data-tab="today"><span>🏠</span>Beranda</button>
-      <button data-tab="stats"><span>📊</span>Statistik</button>
+      <button data-tab="today"><span aria-hidden="true">⌂</span>Beranda</button>
+      <button data-tab="journal"><span aria-hidden="true">▦</span>Kalender</button>
       <button class="fab" data-act="add" aria-label="Tambah makanan"><span>+</span></button>
-      <button data-tab="jadwal"><span>📅</span>Jadwal</button>
-      <button data-tab="journal"><span>📋</span>Jurnal</button>
-      <button data-tab="profile"><span>👤</span>Profil</button>
+      <button data-tab="stats"><span aria-hidden="true">▥</span>Progres</button>
+      <button data-tab="jadwal"><span aria-hidden="true">◷</span>Jadwal</button>
+      <button data-tab="profile"><span aria-hidden="true">♙</span>Profil</button>
     </nav>
 
     <div id="sheet" class="sheet hidden">
@@ -55,6 +61,6 @@
     <div id="toast" class="toast hidden"></div>
   </div>
 
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>
