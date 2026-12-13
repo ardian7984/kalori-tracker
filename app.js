@@ -290,6 +290,26 @@
     ['Roti sourdough gandum utuh', 230, 10, 1.8, 44, 4, '1 potong (60 g)', 60],
     ['Roti sourdough biji-bijian', 265, 10, 5, 45, 3.5, '1 potong (60 g)', 60],
     ['Cookies cream', 480, 5, 22, 63, 1.5, '1 buah (15 g)', 15],
+    // Biskuit dan crackers
+    ['Biskuit crackers', 500, 12, 25, 50, 1.5, '1 keping (8 g)', 8],
+    ['Biskuit crackers (1 bungkus)', 500, 12, 25, 50, 1.5, '1 bungkus isi 12 keping (96 g)', 96],
+    ['Crackers asin (soda)', 480, 10, 22, 50, 1, '1 keping (5 g)', 5],
+    ['Crackers asin (1 wadah)', 480, 10, 22, 50, 1, '1 wadah isi 20 keping (100 g)', 100],
+    ['Biskuit gandum utuh', 460, 15, 22, 42, 3, '1 keping (8 g)', 8],
+    ['Biskuit Marie', 440, 12.5, 15, 45, 0.8, '1 keping (8 g)', 8],
+    ['Biskuit Marie (1 bungkus)', 440, 12.5, 15, 45, 0.8, '1 bungkus isi 12 keping (96 g)', 96],
+    ['Biskuit Roma Kelapa', 500, 8, 24, 47, 1.5, '1 keping (10 g)', 10],
+    ['Biskuit Roma Kelapa (1 bungkus)', 500, 8, 24, 47, 1.5, '1 bungkus isi 10 keping (100 g)', 100],
+    ['Biskuit Khong Guan', 480, 9, 22, 50, 1, '1 keping (10 g)', 10],
+    // Roti gandum dan roti bakery
+    ['Roti gandum utuh (bakery)', 250, 12, 4, 41, 6, '1 lembar (30 g)', 30],
+    ['Roti gandum hitam (rye)', 233, 8, 3, 43, 6, '1 lembar (30 g)', 30],
+    ['Roti manis bakery', 333, 6, 8, 57, 1.5, '1 buah (60 g)', 60],
+    ['Roti sobek', 325, 6, 8, 52, 1.5, '1 potong (40 g)', 40],
+    ['Roti bluder', 330, 6, 10, 50, 1, '1 potong (50 g)', 50],
+    ['Roti sisir', 350, 5, 10, 55, 1, '1 potong (30 g)', 30],
+    ['Roti bakar', 320, 6, 12, 46, 1, '1 porsi (100 g)', 100],
+    ['Roti bagelen', 400, 9, 12, 60, 2, '1 keping (25 g)', 25],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -613,6 +633,7 @@
 
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
+    [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
     [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
     [/whey|isolate|isolene|l-men|evolene|rimbalife|provus|vectorlabs|gold standard|muscle first|truiso/i, '🥛'],
     [/chitato|qtela|kusuka|pringles|keripik/i, '🍟'],
