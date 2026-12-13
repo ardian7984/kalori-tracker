@@ -1043,7 +1043,8 @@
   }
 
   // ---------- Jadwal harian & program gym ----------
-  const DAY_PLAN = [
+  // Hari kerja (Senin–Jumat), tanpa agenda gym karena gym ditambahkan sesuai program.
+  const DAY_MAIN = [
     ['0430', '04.30', 'Bangun & minum 500 ml air', '🌅'],
     ['0500', '05.00–05.40', 'Jalan cepat 30–40 menit', '🚶', 'Bila hujan: kopi hitam tanpa gula, 2 telur rebus/dadar, stretching 10–15 menit.'],
     ['0540', '05.40–05.50', 'Pendinginan & stretching', '🧘'],
@@ -1057,12 +1058,40 @@
     ['1315', '13.15', 'Berangkat ke kantor', '🏢'],
     ['1345', '13.45–14.00', 'Pulang', '🏠'],
     ['1400', '14.00', 'Bila lapar: whey protein, 2 telur, atau dada ayam', '🥚'],
-    ['1500', '15.00–15.45', 'Gym', '🏋️', 'RPE 7–8, jangan sampai gagal di setiap set.'],
+  ];
+  // Sabtu: tidak antar/jemput anak, jadi waktu pagi lebih longgar.
+  const SAT_PLAN = DAY_MAIN.filter(p => !['0630', '0715', '1200'].includes(p[0]));
+  // Minggu: libur kerja, tidak antar/jemput anak, khusus rekreasi dan rest day.
+  const SUN_PLAN = [
+    ['0430', '04.30', 'Bangun & minum 500 ml air', '🌅'],
+    ['0530', '05.30–06.30', 'Jalan pagi santai', '🚶', 'Nikmati pagi tanpa terburu-buru.'],
+    ['0700', '07.00', 'Sarapan santai bersama keluarga', '🍳'],
+    ['0900', '09.00–11.30', 'Rekreasi keluarga', '🎡', 'Taman, mall, atau jalan-jalan. Tidak ada kerja, antar anak, atau jemput anak.'],
+    ['1200', '12.00', 'Makan siang', '🍚'],
+    ['1400', '14.00–15.30', 'Rest day / power nap', '😴', 'Tidur cukup, badan dipakai untuk pemulihan.'],
+    ['1600', '16.00', 'Makan sore', '🍽️'],
+    ['1830', '18.30', 'Waktu keluarga di rumah', '🏠'],
+    ['2030', '20.30', 'Stop scrolling HP & siapkan tidur', '📵'],
+    ['2100', '21.00', 'Tidur (target 7,5 jam)', '😴'],
+  ];
+  const DAY_TAIL = [
     ['1600', '16.00', 'Makan sore', '🍽️', 'Protein, sayur, nasi secukupnya.'],
     ['1830', '18.30–19.00', 'Bila masih lapar: telur, tempe, tahu, yogurt, buah', '🌙'],
     ['2030', '20.30', 'Stop scrolling HP & siapkan tidur', '📵'],
     ['2100', '21.00', 'Tidur (target 7,5 jam)', '😴'],
   ];
+
+  function dayPlan(d) {
+    const wd = parseYmd(d).getDay();
+    if (wd === 0) return SUN_PLAN;
+    const g = sessionFor(d);
+    const gym = g === SESSIONS.rest
+      ? ['1500', '15.00', 'Istirahat, jalan santai', '🌤️', 'Hari tanpa gym, cukup jalan santai dan tidur cukup.']
+      : ['1500', '15.00–15.45', `Gym · ${g.n}`, '🏋️', 'RPE 7–8, jangan sampai gagal di setiap set.'];
+    if (wd === 6) return SAT_PLAN.concat([gym], DAY_TAIL);
+    return DAY_MAIN.concat([gym], DAY_TAIL);
+  }
+
   // [nama, set×repetisi, otot, gambar, cara]
   const EXERCISES = {
     bench: ['Bench Press', '3×8–10', 'Dada, trisep, bahu depan', 'pushH', 'Turunkan bar ke dada dengan siku 45°, dorong sampai lurus tanpa mengunci siku keras.'],
@@ -1255,9 +1284,10 @@
 
   function planStats(d) {
     const chk = schedOf(d);
-    const done = DAY_PLAN.filter(p => chk[p[0]]).length;
-    const next = DAY_PLAN.find(p => !chk[p[0]]);
-    return { chk, done, next, pct: Math.round(done / DAY_PLAN.length * 100) };
+    const list = dayPlan(d);
+    const done = list.filter(p => chk[p[0]]).length;
+    const next = list.find(p => !chk[p[0]]);
+    return { chk, list, done, next, pct: Math.round(done / list.length * 100) };
   }
 
   // ---------- Program gym (push / pull / leg) ----------
@@ -1420,25 +1450,26 @@
 
   function schedCard() {
     const d = ymd(new Date());
-    const { done, next, pct } = planStats(d);
+    const { list, done, next, pct } = planStats(d);
     const g = sessionFor(d);
+    const extra = parseYmd(d).getDay() === 0 ? 'Rekreasi & rest day' : `Gym hari ini: ${g.n} · ${g.l.length} latihan`;
     return `<section class="card schedcard" data-tab="jadwal" role="button" tabindex="0">
       <div class="whead"><div><h3>Jadwal hari ini 📅</h3>
         <p class="muted">${next ? `Berikutnya ${next[1]} · ${next[2]}` : 'Semua agenda selesai, mantap! 🎉'}</p>
-        <p class="muted">Gym hari ini: ${g.n} · ${g.l.length} latihan</p></div>
-        <b class="wpct">${done}/${DAY_PLAN.length}</b></div>
+        <p class="muted">${extra}</p></div>
+        <b class="wpct">${done}/${list.length}</b></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
     </section>`;
   }
 
   function viewJadwal() {
     const isToday = day === ymd(new Date());
-    const { chk, done, pct } = planStats(day);
+    const { chk, list, done, pct } = planStats(day);
     const now = nowMins();
-    const rows = DAY_PLAN.map(([id, time, label, icon, tip], i) => {
+    const rows = list.map(([id, time, label, icon, tip], i) => {
       const on = !!chk[id];
       const from = minsOf(id);
-      const to = i + 1 < DAY_PLAN.length ? minsOf(DAY_PLAN[i + 1][0]) : 24 * 60;
+      const to = i + 1 < list.length ? minsOf(list[i + 1][0]) : 24 * 60;
       const cur = isToday && !on && now >= from && now < to;
       return `<button class="planrow ${on ? 'done' : ''} ${cur ? 'now' : ''}" data-act="tick" data-k="${id}" data-d="${day}">
         <span class="pico">${on ? '✅' : icon}</span>
@@ -1452,7 +1483,7 @@
         <button class="roundbtn" data-day="1" ${isToday ? 'disabled' : ''}>›</button>
       </div>
       <section class="card">
-        <div class="whead"><div><h3>Jadwal harian</h3><p class="muted">${done} dari ${DAY_PLAN.length} agenda selesai</p></div><b class="wpct">${pct}%</b></div>
+        <div class="whead"><div><h3>Jadwal harian</h3><p class="muted">${done} dari ${list.length} agenda selesai</p></div><b class="wpct">${pct}%</b></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         ${isToday ? '<p class="muted">Ketuk agenda yang sudah dilakukan untuk mencentangnya.</p>' : '<p class="muted">Ini jadwal hari yang dipilih, bisa dicentang juga.</p>'}
       </section>
@@ -1473,7 +1504,7 @@
         ${[6, 5, 4, 3, 2, 1, 0].map(n => {
           const s = shiftDay(ymd(new Date()), -n);
           const p = planStats(s);
-          return `<div class="wrow"><span>${parseYmd(s).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span><b>${p.done}/${DAY_PLAN.length}</b><div class="bar" style="width:70px;margin:0"><i style="width:${p.pct}%"></i></div></div>`;
+          return `<div class="wrow"><span>${parseYmd(s).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span><b>${p.done}/${p.list.length}</b><div class="bar" style="width:70px;margin:0"><i style="width:${p.pct}%"></i></div></div>`;
         }).join('')}
       </section>`;
   }
