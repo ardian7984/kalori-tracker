@@ -703,9 +703,7 @@
     const s = sumItems(meals.flatMap(m => m.items));
     const left = t.kcal - s.kcal;
     const pct = Math.min(100, s.kcal / t.kcal * 100);
-    const C = 2 * Math.PI * 40;
     const isToday = day === ymd(new Date());
-    const dot = c => `<i style="background:${c}"></i>`;
     return `
       <div class="athletic-headline">YOUR NUTRITION JOURNEY<br><em>STARTS NOW.</em></div>
       <div class="hello">
@@ -718,23 +716,17 @@
         <button class="roundbtn" data-day="1" ${isToday ? 'disabled' : ''}>›</button>
       </div>
       <button class="search" data-go="katalog">🔍 <span>Cari makanan...</span></button>
-      <section class="hero">
-        <div class="hero-top">
-          <div>
-            <p>${left >= 0 ? 'Sisa kalori hari ini' : 'Lebih dari target'}</p>
-            <div class="hero-num">${fmt(Math.abs(left))}</div>
-            <p>dari target ${fmt(t.kcal)} kkal</p>
-          </div>
-          <div class="ringwrap">
-            <svg viewBox="0 0 100 100"><circle class="rtrack" cx="50" cy="50" r="40"/><circle class="rfill" cx="50" cy="50" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 50 50)"/></svg>
-            <b>${Math.round(pct)}%</b>
-          </div>
+      <section class="hero nutrition-hero">
+        <div class="nutrition-heading"><div><span class="nutrition-kicker">RINGKASAN HARIAN</span><h3>Nutrisi hari ini</h3></div><button class="link" data-go="stats">Detail ↗</button></div>
+        <div class="nutrition-donut" aria-label="Kalori ${fmt(s.kcal)} kkal; protein ${fmt(s.protein)} gram; karbohidrat ${fmt(s.carbs)} gram; lemak ${fmt(s.fat)} gram">
+          <div class="donut-cell donut-cal"><small>Kalori</small><b>${fmt(s.kcal)}</b><span>kkal</span></div>
+          <div class="donut-cell donut-pro"><small>Protein</small><b>${fmt(s.protein)}</b><span>gram</span></div>
+          <div class="donut-cell donut-carb"><small>Karbo</small><b>${fmt(s.carbs)}</b><span>gram</span></div>
+          <div class="donut-cell donut-fat"><small>Lemak</small><b>${fmt(s.fat)}</b><span>gram</span></div>
+          <div class="donut-center"><strong>${Math.round(pct)}%</strong><small>target</small></div>
         </div>
-        <div class="hero-pills">
-          <span class="hp">${dot('#3B82F6')}Protein ${fmt(s.protein)}/${fmt(t.protein)} g</span>
-          <span class="hp">${dot('#F59E0B')}Karbo ${fmt(s.carbs)}/${fmt(t.carbs)} g</span>
-          <span class="hp">${dot('#EC4899')}Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span>
-        </div>
+        <div class="nutrition-footer"><span>${left >= 0 ? 'Sisa' : 'Lebih'} <b>${fmt(Math.abs(left))} kkal</b></span><span>Target ${fmt(t.kcal)} kkal</span></div>
+        <div class="macro-targets"><span>Protein ${fmt(s.protein)}/${fmt(t.protein)} g</span><span>Karbo ${fmt(s.carbs)}/${fmt(t.carbs)} g</span><span>Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span></div>
       </section>
       <div class="quick-actions"><button data-act="add"><span>＋</span>Catat makanan</button><button data-act="water" data-ml="250" data-n="Air putih"><span>◉</span>Air +250 ml</button><button data-go="stats"><span>◷</span>Makro</button></div>
       ${camCard()}

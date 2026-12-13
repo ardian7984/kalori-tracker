@@ -586,3 +586,21 @@ body { background:#080908; background-image:none; font-family:Inter, -apple-syst
 .food-icon { display:inline-block; filter:grayscale(1) sepia(1) saturate(3) hue-rotate(25deg) brightness(1.15); }
 .history-date { width:100%; display:flex; justify-content:space-between; gap:12px; align-items:center; padding:14px 16px; margin-bottom:8px; border:0; border-radius:16px; background:var(--card); color:var(--text); text-align:left; font:inherit; cursor:pointer; }
 .history-date b { color:var(--brand); white-space:nowrap; font-size:14px; }
+
+
+/* Nutrition dashboard */
+:root { --bg:#141416; --card:#1d1d20; --soft:#27272b; --line:#333336; --muted:#9c9c9f; --brand:#c7f52e; --brand-dark:#c7f52e; }
+@media (prefers-color-scheme:dark) { :root { --bg:#141416; --card:#1d1d20; --soft:#27272b; --line:#333336; --muted:#9c9c9f; --brand:#c7f52e; --brand-dark:#c7f52e; } }
+.app { background:#141416; } .top { padding-bottom:16px; } .logo { background:#262629; }
+.athletic-headline { font-size:20px; line-height:1.2; letter-spacing:-.5px; margin:12px 0 18px; }
+.hero.nutrition-hero { padding:18px 14px; background:linear-gradient(150deg,#212123,#18181b); border:0; }
+.nutrition-heading { display:flex; justify-content:space-between; align-items:center; padding:0 4px; }
+.nutrition-heading h3 { margin:4px 0 0; font-size:18px; }.nutrition-kicker { font-size:10px; color:#a6a6a6; letter-spacing:1.5px; }
+.nutrition-donut { width:min(100%,320px); aspect-ratio:1; position:relative; border-radius:50%; margin:20px auto; overflow:hidden; background:conic-gradient(from -45deg,#bfe2d8 0deg 90deg,#ffe5ac 90deg 180deg,#c7e3f2 180deg 270deg,#fbe0cb 270deg 360deg); color:#192629; }
+.donut-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:31%; aspect-ratio:1; border-radius:50%; background:#1b1b1e; display:flex; flex-direction:column; justify-content:center; align-items:center; color:white; z-index:1; }.donut-center strong {font-size:25px;line-height:1}.donut-center small {font-size:10px;color:#aaa;margin-top:4px}
+.donut-cell { position:absolute; display:flex; flex-direction:column; align-items:center; line-height:1; text-align:center; width:30%; }.donut-cell small {font-size:clamp(11px,3.6vw,16px);color:#455a5a}.donut-cell b {font-size:clamp(20px,7vw,31px);letter-spacing:-1px}.donut-cell span {font-size:10px;font-weight:700}.donut-cal {top:7%;left:35%}.donut-pro {top:40%;left:3%}.donut-carb {top:40%;right:3%}.donut-fat {bottom:7%;left:35%}
+.nutrition-footer { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#aaa; }.nutrition-footer b {color:#c7f52e}.macro-targets {display:flex; gap:5px; flex-wrap:wrap; margin-top:12px}.macro-targets span {background:#303032;border-radius:20px;padding:5px 8px;color:#d4d4d4;font-size:10px}
+.quick-actions button {background:linear-gradient(145deg,#27272a,#1b1b1d);border:1px solid #303034}.quick-actions button:nth-child(2) span {color:#e59de9}.quick-actions button:nth-child(3) span {color:#7ee2a3}
+.splash { background:linear-gradient(to bottom,rgba(9,10,9,.54) 0%,rgba(12,13,12,.45) 35%,rgba(12,13,12,.86) 76%,#0d0e0d 100%),url('img/welcome-food.jpg') center center / cover no-repeat; }.splash::before {display:none}
+.tabs { background:rgba(17,17,19,.96); }.tabs .fab {background:#c7f52e;color:#151515;box-shadow:0 0 22px #bff34033}
+.food-icon {filter:none}.thumb,.fthumb,.sicon {background:linear-gradient(145deg,#2c3429,#232124)}
