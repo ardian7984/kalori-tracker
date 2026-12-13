@@ -2155,12 +2155,43 @@
 
   const splash = document.getElementById('splash');
   const slider = document.getElementById('slideStart');
-  if (sessionStorage.getItem('caltrek.started')) splash.classList.add('hidden');
+  const idleLimit = 3 * 60 * 1000;
+  let lastActivity = Number(sessionStorage.getItem('caltrek.lastActivity')) || 0;
+  let idleTimer;
+  let splashTransition;
+  function showSplash() {
+    clearTimeout(idleTimer);
+    clearTimeout(splashTransition);
+    sessionStorage.removeItem('caltrek.started');
+    splash.classList.remove('leaving', 'hidden');
+  }
+  function recordActivity() {
+    if (!sessionStorage.getItem('caltrek.started')) return;
+    lastActivity = Date.now();
+    sessionStorage.setItem('caltrek.lastActivity', String(lastActivity));
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(showSplash, idleLimit);
+  }
+  if (sessionStorage.getItem('caltrek.started') && Date.now() - lastActivity < idleLimit) {
+    splash.classList.add('hidden');
+    recordActivity();
+  } else {
+    showSplash();
+  }
   const startApp = () => {
     sessionStorage.setItem('caltrek.started', '1');
+    recordActivity();
     splash.classList.add('leaving');
-    setTimeout(() => splash.classList.add('hidden'), 350);
+    splashTransition = setTimeout(() => splash.classList.add('hidden'), 350);
   };
+  ['pointerdown', 'keydown', 'input', 'scroll'].forEach(event => {
+    document.addEventListener(event, recordActivity, { passive: true, capture: true });
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !sessionStorage.getItem('caltrek.started')) return;
+    if (Date.now() - lastActivity >= idleLimit) showSplash();
+    else recordActivity();
+  });
   let dragStart = null;
   slider.addEventListener('pointerdown', e => { dragStart = e.clientX; slider.setPointerCapture(e.pointerId); });
   slider.addEventListener('pointermove', e => {
