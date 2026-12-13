@@ -712,6 +712,7 @@
           <span class="hp">${dot('#EC4899')}Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span>
         </div>
       </section>
+      ${camCard()}
       ${dayRecap()}
       ${ifDone()}
       ${ifCard()}
@@ -1652,14 +1653,28 @@
     return n;
   }
 
+  function camCard() {
+    return `<section class="camcard">
+      <div class="camhead"><span class="camicon">📷</span><div><b>Foto makanan</b><small>Fitur utama: foto, kalori langsung terisi</small></div></div>
+      <div class="camrow">
+        <button class="cambtn" data-act="addCam">Ambil Foto</button>
+        <button class="cambtn alt" data-act="addGal">Galeri</button>
+      </div>
+    </section>`;
+  }
+
   function viewKatalog() {
     const pills = FILTERS.map(([k, l]) => `<button class="pill ${katFilter === k ? 'on' : ''}" data-act="kfilter" data-f="${k}">${l}</button>`).join('')
       + '<button class="pill" data-act="add">Input Manual</button>';
     return `
-      <button class="promo" data-act="add">
-        <div><b>Foto makanan</b><p>AI bantu hitung kalorinya</p></div>
-        <span class="promo-btn">📸 Buka</span>
+      <button class="promo" data-act="addCam">
+        <div><b>Foto makanan</b><p>Fitur utama: foto, kalori terisi otomatis</p></div>
+        <span class="promo-btn">📷 Buka</span>
       </button>
+      <div class="camrow" style="margin-bottom:14px">
+        <button class="cambtn" data-act="addCam">📷 Kamera</button>
+        <button class="cambtn alt" data-act="addGal">🖼️ Galeri</button>
+      </div>
       <input id="katQ" class="field" type="search" placeholder="Cari makanan, misal: nasi goreng" value="${esc(katQ)}">
       <div class="pills">${pills}</div>
       <p class="muted">Porsi bisa diatur: ketuk − untuk ¾, ½ atau ¼ porsi, lalu + untuk menambah.</p>
@@ -1749,10 +1764,16 @@
     renderIfSheet();
   }
 
-  function openAdd(slot) {
+  function openAdd(slot, pick) {
     sh = { mode: 'new', id: uid(), day, time: nowTime(), slot: slot || slotNow(), thumb: '', b64: '', hint: '', items: [] };
     openSheet('Tambah makanan');
     renderSheet();
+    if (pick) pickPhoto(pick);
+  }
+
+  function pickPhoto(which) {
+    const el = document.getElementById(which === 'gal' ? 'photoGal' : 'photoCam');
+    if (el) el.click();
   }
 
   function openEdit(id) {
@@ -1789,9 +1810,14 @@
       </div>`).join('');
     $('#sheetBody').innerHTML = `
       <label>Sesi makan<select id="slotSel">${SLOTS.map(s => `<option ${s[0] === sh.slot ? 'selected' : ''}>${s[0]}</option>`).join('')}</select></label>
-      ${sh.thumb ? `<img class="preview" src="${sh.thumb}" alt="">` : ''}
-      <label>Foto makanan<input id="photoIn" type="file" accept="image/*"></label>
-      <label>Keterangan (opsional)<textarea id="hint" rows="2" placeholder="Contoh: nasi 1 piring, ayam goreng 1 potong, es teh manis">${esc(sh.hint)}</textarea></label>
+      ${sh.thumb ? `<img class="preview" src="${sh.thumb}" alt="">` : '<button class="btn full" data-act="pickCam">📷 Ambil foto makanan</button>'}
+      <div class="camrow" style="margin-bottom:10px">
+        <button class="cambtn" data-act="pickCam">📷 Kamera</button>
+        <button class="cambtn alt" data-act="pickGal">🖼️ Galeri</button>
+      </div>
+      <input id="photoCam" type="file" accept="image/*" capture="environment" class="hidden">
+      <input id="photoGal" type="file" accept="image/*" class="hidden">
+      <label class="tight">Keterangan (opsional)<textarea id="hint" rows="1" placeholder="Contoh: nasi 1 piring, 2 telur">${esc(sh.hint)}</textarea></label>
       <button class="btn full" data-act="analyze" ${sh.b64 ? '' : 'disabled'}>Analisis foto dengan AI</button>
       <h3>Cari makanan</h3>
       <div class="chips">${CATS.map(c => `<button class="chip" data-act="cat" data-q="${c[1]}"><span>${c[2]}</span>${c[0]}</button>`).join('')}</div>
@@ -1931,6 +1957,10 @@
     }
     switch (d.act) {
       case 'add': return openAdd();
+      case 'addCam': return openAdd(null, 'cam');
+      case 'addGal': return openAdd(null, 'gal');
+      case 'pickCam': return pickPhoto('cam');
+      case 'pickGal': return pickPhoto('gal');
       case 'slot': return openAdd(d.s);
       case 'quick': return quickAdd(Number(d.i));
       case 'qty': {
@@ -2017,12 +2047,13 @@
       return;
     }
     const f = e.target.files && e.target.files[0];
-    if (e.target.id !== 'photoIn' || !f) return;
+    if (!['photoIn', 'photoCam', 'photoGal'].includes(e.target.id) || !f) return;
     try {
       const c = await compress(f);
       sh.b64 = c.b64;
       sh.thumb = c.thumb;
       renderSheet();
+      if (c.b64) doAnalyze($('[data-act=analyze]'));
     } catch (err) {
       toast(err.message);
     }

@@ -348,6 +348,39 @@ input[type=file] { padding: 8px; }
 .switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--text); }
 .switch input { width: auto; margin: 0; padding: 0; }
 
+.camcard {
+  background: linear-gradient(135deg, #FB923C, #F97316);
+  color: #fff;
+  border-radius: 26px;
+  padding: 16px 16px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 26px rgba(249, 115, 22, .32);
+}
+.camhead { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.camicon { width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .22); display: grid; place-items: center; font-size: 24px; flex: none; }
+.camhead b { display: block; font-size: 18px; }
+.camhead small { display: block; font-size: 12px; color: rgba(255, 255, 255, .9); }
+.camrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cambtn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 16px 10px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--brand-dark);
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .12);
+  transition: transform .2s ease-out;
+}
+.cambtn:active { transform: scale(.97); }
+.cambtn.alt { background: rgba(255, 255, 255, .22); color: #fff; }
+.camnote { margin: 8px 0 0; font-size: 11px; color: rgba(255, 255, 255, .85); }
+label.tight { font-size: 12px; margin-bottom: 8px; }
+label.tight textarea { font-size: 14px; padding: 8px 12px; }
+.fbody small { font-size: 11.5px; }
+.fbody .muted { font-size: 12px; }
 .schedcard { cursor: pointer; }
 .planrow {
   display: flex;

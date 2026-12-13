@@ -5,7 +5,7 @@ Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat g
 ## Fitur
 
 - Profil dengan kalkulator BMR (Mifflin-St Jeor) dan TDEE, target kalori harian, serta target protein, lemak, karbohidrat dan serat
-- Analisis foto makanan dengan AI (Google Gemini atau Anthropic Claude), hasilnya bisa diedit sebelum disimpan
+- Analisis foto makanan dengan AI (Google Gemini atau Anthropic Claude) sebagai fitur utama: tombol Kamera dan Galeri besar di Beranda dan di katalog, foto langsung dianalisis dan hasilnya bisa diedit sebelum disimpan
 - Catatan makanan per hari, dengan navigasi tanggal
 - Catatan air minum harian: target 33 ml per kg berat badan (pedoman 30–35 ml/kg) ditambah bonus aktivitas, dan minuman tanpa kalori seperti teh atau kopi tanpa gula, americano dan long black ikut dihitung
 - Timer puasa IF (16:8, 18:6, 20:4, 14:10) dengan hitungan mundur, jendela makan, fase puasa (pasca-absorpsi, pembakaran lemak, ketosis, autofagi), ucapan selamat saat jendela makan dibuka, rangkuman kalori kemarin dengan kutipan penyemangat, dan tombol batalkan program
