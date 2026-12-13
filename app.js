@@ -1785,11 +1785,14 @@
     const first = shiftDay(day, -((date.getDay() + 6) % 7));
     const days = Array.from({ length: 7 }, (_, i) => shiftDay(first, i));
     const meals = db.days[day] || [];
+    const recent = Object.keys(db.days).filter(d => (db.days[d] || []).length).sort().reverse().slice(0, 30);
     const total = sumItems(meals.flatMap(m => m.items)).kcal;
     return `<section class="calendar-head"><p class="eyebrow">RIWAYAT & PROGRES</p><h2>My Calendar</h2><label>Pilih tanggal<input type="date" id="calendarDate" value="${day}" max="${ymd(new Date())}"></label></section>
       <div class="calendar-week">${days.map(d => `<button data-calendar="${d}" class="${d === day ? 'selected' : ''}" ${d > ymd(new Date()) ? 'disabled' : ''}><small>${parseYmd(d).toLocaleDateString('id-ID', {weekday:'short'})}</small><b>${parseYmd(d).getDate()}</b><i class="${(db.days[d] || []).length ? 'logged' : ''}"></i></button>`).join('')}</div>
       <div class="sec"><h3>${dayLabel(day)}</h3><span class="muted">${fmt(total)} kkal</span></div>
-      ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><p><b>Belum ada catatan makanan</b></p><p class="muted">Mulai catat makanan untuk hari ini.</p></section>'}`;
+      ${meals.length ? meals.map(mealCard).join('') : '<section class="card empty"><p><b>Belum ada catatan makanan pada tanggal ini</b></p><p class="muted">Pilih tanggal lain atau lihat riwayat di bawah.</p></section>'}
+      <div class="sec"><h3>Riwayat tanggal tercatat</h3></div>
+      ${recent.length ? `<div class="history-dates">${recent.map(d => `<button class="history-date" data-calendar="${d}"><span>${dayLabel(d)}</span><b>${fmt(sumItems(db.days[d].flatMap(m => m.items)).kcal)} kkal</b></button>`).join('')}</div>` : '<p class="muted">Belum ada riwayat makanan di penyimpanan perangkat ini.</p>'}`;
   }
 
   function render() {
@@ -2124,12 +2127,21 @@
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(node => {
+      if (node.parentElement && node.parentElement.closest('.food-icon')) return;
       if (!pictographs.test(node.data)) { pictographs.lastIndex = 0; return; }
       pictographs.lastIndex = 0;
       const fragment = document.createDocumentFragment();
       let last = 0;
       for (const match of node.data.matchAll(pictographs)) {
         fragment.append(document.createTextNode(node.data.slice(last, match.index)));
+        if (node.parentElement && node.parentElement.closest('.thumb, .fthumb, .sicon')) {
+          const foodIcon = document.createElement('span');
+          foodIcon.className = 'food-icon';
+          foodIcon.textContent = match[0];
+          fragment.append(foodIcon);
+          last = match.index + match[0].length;
+          continue;
+        }
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('viewBox', '0 0 24 24');
         svg.setAttribute('class', 'inline-icon');
