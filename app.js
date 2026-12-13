@@ -315,6 +315,22 @@
     ['Sayur sop ayam', 55, 4, 2, 5, 1.2, '1 mangkuk (300 g)', 300],
     ['Sayur sop daging', 70, 5, 3.5, 5, 1.2, '1 mangkuk (300 g)', 300],
     ['Tahu crispy', 250, 12, 14, 20, 0.8, '1 porsi (100 g)', 100],
+    // Kripik dan olahan tradisional
+    ['Kripik tales', 500, 3, 28, 55, 3, '1 bungkus kecil (30 g)', 30],
+    ['Kripik tempe', 480, 12, 26, 48, 2, '1 bungkus kecil (50 g)', 50],
+    ['Kripik pisang', 480, 3, 24, 60, 2, '1 bungkus kecil (30 g)', 30],
+    ['Kripik ubi', 470, 3, 23, 60, 3, '1 bungkus kecil (30 g)', 30],
+    ['Gendar / puli', 180, 3, 0.5, 40, 0.5, '1 potong (50 g)', 50],
+    ['Pecel', 130, 4, 8, 11, 2, '1 porsi (250 g)', 250],
+    ['Kupat tahu', 140, 5, 6, 17, 1.5, '1 porsi (250 g)', 250],
+    ['Tahu tek', 160, 7, 9, 15, 1.5, '1 porsi (250 g)', 250],
+    ['Ayam olive', 250, 20, 16, 8, 0.5, '1 potong (100 g)', 100],
+    // Ayam KFC per bagian
+    ['Ayam KFC dada', 270, 25, 17, 6, 0, '1 potong (100 g)', 100],
+    ['Ayam KFC paha', 275, 22, 19, 6, 0, '1 potong (80 g)', 80],
+    ['Ayam KFC sayap', 320, 22, 24, 6, 0, '1 potong (40 g)', 40],
+    ['Ayam KFC kepala', 280, 20, 21, 5, 0, '1 potong (30 g)', 30],
+    ['Ayam KFC leher', 250, 18, 19, 4, 0, '1 potong (40 g)', 40],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -638,7 +654,8 @@
 
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
-    [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'],
+    [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
+    [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
     [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
     [/whey|isolate|isolene|l-men|evolene|rimbalife|provus|vectorlabs|gold standard|muscle first|truiso/i, '🥛'],
