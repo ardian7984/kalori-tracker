@@ -399,6 +399,13 @@
     ['Teh tawar', 1, 0, 0, 0.2, 0, '1 gelas (250 ml)', 250],
     ['Wedang uwuh', 24, 0.2, 0.2, 5.5, 0, '1 gelas (250 ml)', 250],
     ['Wedang bajigur', 60, 1, 3.5, 8, 0.2, '1 gelas (250 ml)', 250],
+    ['Sate kambing', 160, 18, 9, 3, 0, '1 porsi 10 tusuk (250 g)', 250],
+    ['Tengkleng kambing', 67, 6, 4, 3, 0.3, '1 mangkuk (300 g)', 300],
+    ['Sate sapi', 168, 20, 9, 4, 0, '1 porsi 10 tusuk (250 g)', 250],
+    ['Tongseng kambing', 127, 12, 8, 5, 0.5, '1 porsi (300 g)', 300],
+    ['Nasi goreng kambing', 233, 12, 10, 26, 1, '1 piring (300 g)', 300],
+    ['Nasi goreng sapi', 227, 12, 9, 27, 1, '1 piring (300 g)', 300],
+    ['Es jeruk', 36, 0.3, 0.1, 9, 0.1, '1 gelas (250 ml)', 250],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -921,7 +928,7 @@
 
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/good day|torabika|kapal api|nescafe|energen|nutrisari/i, '☕'],
-    [/jahe|wedang/i, '🫖'], [/bajigur|bandrek/i, '🥥'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
+    [/jahe|wedang/i, '🫖'], [/bajigur|bandrek/i, '🥥'], [/sate/i, '🍢'], [/tengkleng|tongseng|gulai/i, '🍲'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
     [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
     [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
