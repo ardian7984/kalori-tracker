@@ -374,6 +374,13 @@
     ['Kerupuk putih goreng (kanji)', 480, 1, 24, 66, 0.5, '1 bungkus (50 g)', 50],
     ['Kerupuk merah mentah (kanji)', 345, 0.5, 1, 83, 0.5, '1 bungkus (50 g)', 50],
     ['Kerupuk merah goreng (kanji)', 470, 1, 23, 65, 0.5, '1 bungkus (50 g)', 50],
+    ['Pempek kapal selam', 203, 9, 6, 26, 0.5, '1 buah (150 g)', 150],
+    ['Pempek lenjer', 174, 10, 1, 30, 0.3, '1 potong (50 g)', 50],
+    ['Pempek kulit', 290, 12, 20, 20, 0.5, '1 potong (50 g)', 50],
+    ['Cuko pempek', 130, 1, 0.2, 30, 0.3, '1 sendok (30 g)', 30],
+    ['Klepon', 215, 3, 6, 38, 1.5, '1 porsi (100 g)', 100],
+    ['Lumpia', 200, 6, 9, 26, 1.2, '1 buah (60 g)', 60],
+    ['Molen kecil', 320, 4, 14, 48, 1.2, '1 buah (20 g)', 20],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -891,7 +898,7 @@
     [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
     [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
-    [/kebab/i, '🥙'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
+    [/kebab/i, '🥙'], [/molen/i, '🍌'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
     [/whey|isolate|isolene|l-men|evolene|rimbalife|provus|vectorlabs|gold standard|muscle first|truiso/i, '🥛'],
     [/chitato|qtela|kusuka|pringles|keripik/i, '🍟'],
     [/nabati|beng-beng|silverqueen|pocky|oreo|sari roti|sobek|onigiri|sosis|fitbar|soyjoy|oat choco/i, '🍫'],
