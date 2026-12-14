@@ -398,6 +398,7 @@
     ['Energen', 407, 4, 8, 81, 0, '1 sachet (27 g)', 27],
     ['Teh tawar', 1, 0, 0, 0.2, 0, '1 gelas (250 ml)', 250],
     ['Wedang uwuh', 24, 0.2, 0.2, 5.5, 0, '1 gelas (250 ml)', 250],
+    ['Wedang bajigur', 60, 1, 3.5, 8, 0.2, '1 gelas (250 ml)', 250],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -920,7 +921,7 @@
 
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/good day|torabika|kapal api|nescafe|energen|nutrisari/i, '☕'],
-    [/jahe|wedang/i, '🫖'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
+    [/jahe|wedang/i, '🫖'], [/bajigur|bandrek/i, '🥥'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
     [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
     [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
