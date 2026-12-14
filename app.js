@@ -102,6 +102,22 @@
     ['Nasi bakar isi ayam', 180, 9, 6, 24, 1.5, '1 porsi (300 g)', 300],
     ['Nasi bakar isi daging', 190, 9, 7, 24, 1.5, '1 porsi (300 g)', 300],
     ['Nasi bakar isi cumi', 175, 10, 5, 24, 1.5, '1 porsi (300 g)', 300],
+    ['Selai kacang Del Monte', 598, 22, 50, 20, 6, '1 sendok makan (16 g)', 16],
+    ['Selai coklat Del Monte', 541, 5, 30, 57, 1, '1 sendok makan (20 g)', 20],
+    ['Selai keju Puck', 314, 18, 26, 2, 0, '1 sendok makan (20 g)', 20],
+    ['Seleis keju (cream cheese)', 350, 6, 34, 4, 0, '1 sendok makan (15 g)', 15],
+    ['Meses coklat', 520, 7, 30, 60, 3, '1 sendok makan (10 g)', 10],
+    ['Selai strawberry', 272, 0.5, 0.3, 66, 1, '1 sendok makan (20 g)', 20],
+    ['Selai blueberry', 250, 0.4, 0.2, 62, 2, '1 sendok makan (20 g)', 20],
+    ['Mentega', 717, 0.9, 81, 0.1, 0, '1 sendok makan (14 g)', 14],
+    ['Margarin', 717, 0.5, 81, 0.1, 0, '1 sendok makan (14 g)', 14],
+    ['Mayones', 680, 1, 75, 1, 0, '1 sendok makan (15 g)', 15],
+    ['Saus tomat', 102, 1, 0.5, 24, 1, '1 sendok makan (15 g)', 15],
+    ['Saus sambal', 110, 1, 0.2, 27, 1, '1 sendok makan (15 g)', 15],
+    ['Kental manis', 321, 5.5, 7, 54, 0, '1 sendok makan (15 g)', 15],
+    ['Coklat batang', 546, 5, 31, 61, 7, '1 kotak (25 g)', 25],
+    ['Madu', 304, 0.3, 0, 82, 0, '1 sendok makan (21 g)', 21],
+    ['Gula pasir', 387, 0, 0, 100, 0, '1 sendok makan (6 g)', 6],
   ];
 
   // Data dari ringkasan TKPI / Panganku / FatSecret / PantauKalori.
