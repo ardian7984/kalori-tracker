@@ -406,7 +406,7 @@
 
   // Nilai MET dari Compendium of Physical Activities (pacompendium.com, 2024 Adult Compendium).
   // Kalori = MET × 3,5 × berat (kg) ÷ 200 × menit.
-  const EXERCISES = [
+  const SPORTS = [
     ['Badminton kompetisi', 7.0],
     ['Badminton kompetisi (pertandingan)', 9.0],
     ['Badminton sosial', 5.5],
@@ -467,7 +467,7 @@
         <div><h3>Olahraga tambahan</h3><p class="muted">Kalori yang terbakar menambah target harian · +${fmt(total)} kkal</p></div>
       </div>
       <form id="exForm" class="exform">
-        <label>Olahraga<select name="ex">${EXERCISES.map((e, i) => `<option value="${i}">${esc(e[0])} (MET ${e[1]})</option>`).join('')}</select></label>
+        <label>Olahraga<select name="ex">${SPORTS.map((e, i) => `<option value="${i}">${esc(e[0])} (MET ${e[1]})</option>`).join('')}</select></label>
         <label>Durasi (menit)<input name="min" inputmode="numeric" value="40"></label>
         <button class="btn full" type="submit">Tambah olahraga</button>
       </form>
@@ -477,7 +477,7 @@
 
   function addExercise(f) {
     const d = new FormData(f);
-    const e = EXERCISES[Number(d.get('ex'))];
+    const e = SPORTS[Number(d.get('ex'))];
     const min = num(d.get('min'));
     if (!e || !min) return toast('Isi durasi dulu');
     (db.exercise[day] ||= []).push({ name: e[0], met: e[1], min, kcal: exerciseKcal(e[1], min) });
