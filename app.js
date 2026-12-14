@@ -754,10 +754,16 @@
   }
 
   // Warna makanan: merah = tinggi kalori, kuning = masih aman, hijau = bagus untuk diet.
-  function levelOf(kcal) {
+  // Minuman manis (gula/karbohidrat tinggi) tidak otomatis hijau walaupun kalorinya kecil.
+  function levelOf(it) {
     const t = db.profile ? calc(db.profile).kcal : 2000;
+    const kcal = it.kcal || 0;
+    const protein = it.protein || 0;
+    const fat = it.fat || 0;
+    const sugar = (it.carbs || 0) - (it.fiber || 0);
     if (kcal >= Math.max(500, t * 0.28)) return ['high', 'Tinggi kalori'];
-    if (kcal <= Math.max(250, t * 0.18)) return ['good', 'Bagus untuk diet'];
+    if (sugar >= 10 && protein < 5 && fat < 7) return ['safe', 'Karbo tinggi, jaga porsi'];
+    if (kcal <= Math.max(150, t * 0.2) && (protein >= 7 || fat <= 5)) return ['good', 'Bagus untuk diet'];
     return ['safe', 'Masih aman'];
   }
 
@@ -777,7 +783,8 @@
   let tipState = null;
 
   function confirmHigh(item, commit) {
-    const lvl = levelOf(item.kcal);
+    const opts = lighterOptions(item.kcal);
+    const lvl = levelOf(item);
     if (lvl[0] !== 'high' || !db.profile) return commit(item);
     const opts = lighterOptions(item.kcal);
     const t = calc(db.profile).kcal;
@@ -833,7 +840,8 @@
   function paintFood(list, note) {
     foodList = list;
     const rows = list.map((f, i) => {
-      const lvl = levelOf(perPortion(f).kcal);
+      const per = perPortion(f);
+      const lvl = levelOf(per);
       return `
       <div class="item">
         <b><i class="dot ${lvl[0]}"></i>${esc(f.name)}</b> <span class="muted">· ${f.src}</span>
@@ -936,14 +944,16 @@
   };
 
   function mealCard(m) {
-    const kcal = sumItems(m.items).kcal;
+    const t = sumItems(m.items);
+    const kcal = t.kcal;
+    const lvl = levelOf(t);
     const names = m.items.map(i => esc(i.name)).join(', ');
     const slot = slotOf(m);
     return `<article class="meal">
       ${m.thumb ? `<img src="${m.thumb}" alt="">` : `<div class="thumb">${mealEmoji(m.items)}</div>`}
       <div class="meal-body">
         <b>${names}</b>
-        <div class="mrow2"><span class="badge">${slotIcon(slot)} ${slot}</span><span class="muted">${m.time} · ${fmt(kcal)} kkal</span></div>
+        <div class="mrow2"><span class="badge">${slotIcon(slot)} ${slot}</span><span class="lvl ${lvl[0]}">${lvl[1]}</span><span class="muted">${m.time} · ${fmt(kcal)} kkal</span></div>
         <div class="actions">
           <button class="ghost" data-act="editMeal" data-id="${m.id}">Ubah</button>
           <button class="ghost danger" data-act="delMeal" data-id="${m.id}">Hapus</button>
@@ -1904,7 +1914,7 @@
     el.innerHTML = list.length ? list.map((f, i) => {
       const qty = katQty[f.name] || 1;
       const p = perPortion(f, qty);
-      const lvl = levelOf(p.kcal);
+      const lvl = levelOf(p);
       return `<article class="fcard ${lvl[0]}">
         <div class="fthumb">${mealEmoji([{ name: f.name }])}</div>
         <div class="fbody">
