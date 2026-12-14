@@ -739,7 +739,7 @@
     for (const k of LIGHT_KEYS) {
       const f = FOOD_DB.find(x => x[0].toLowerCase().includes(k));
       if (!f) continue;
-      const p = perPortion(f);
+      const p = perPortion({ grams: f[7], kcal: f[1], protein: f[2], fat: f[3], carbs: f[4], fiber: f[5] });
       out.push({ name: f[0], kcal: Math.round(p.kcal), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), fiber: r1(p.fiber) });
     }
     return out.slice(0, 5);
