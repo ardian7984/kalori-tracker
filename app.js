@@ -403,6 +403,97 @@
 
   const SLOTS = [['Sarapan', '🍳'], ['Makan Siang', '🍛'], ['Makan Malam', '🥗'], ['Camilan', '🍎']];
   const slotIcon = name => (SLOTS.find(s => s[0] === name) || SLOTS[3])[1];
+
+  // Nilai MET dari Compendium of Physical Activities (pacompendium.com, 2024 Adult Compendium).
+  // Kalori = MET × 3,5 × berat (kg) ÷ 200 × menit.
+  const EXERCISES = [
+    ['Badminton kompetisi', 7.0],
+    ['Badminton kompetisi (pertandingan)', 9.0],
+    ['Badminton sosial', 5.5],
+    ['Basket (pertandingan)', 8.0],
+    ['Basket (umum)', 7.5],
+    ['Basket (latihan drill)', 9.3],
+    ['Basket (tembak keranjang)', 5.0],
+    ['Lari 8 km/jam (7,5 menit/km)', 12.0],
+    ['Lari 6 km/jam (10 menit/km)', 9.3],
+    ['Lari 7 km/jam (8,5 menit/km)', 11.0],
+    ['Lari 9 km/jam (6,5 menit/km)', 13.0],
+    ['Lari 10 km/jam (6 menit/km)', 14.8],
+    ['Lari lintas alam', 9.3],
+    ['Lari maraton', 13.3],
+    ['Lari tangga naik', 15.0],
+    ['Lari santai (jogging)', 7.5],
+    ['Jalan kaki santai', 3.3],
+    ['Padel kompetitif', 8.0],
+    ['Padel santai', 6.0],
+    ['Futsal', 7.8],
+    ['Sepak bola kompetisi', 9.5],
+    ['Sepak bola santai', 7.0],
+    ['Renang santai', 6.0],
+    ['Bersepeda santai', 6.8],
+    ['Skipping (lompat tali)', 11.8],
+    ['Tenis (ganda)', 6.0],
+    ['Tenis (tunggal)', 8.0],
+    ['Voli (kompetisi)', 6.0],
+    ['Yoga', 2.5],
+    ['Angkat beban (sedang)', 3.5],
+  ];
+
+  function exerciseKcal(met, minutes) {
+    const w = db.profile ? db.profile.weight : 70;
+    return Math.round(met * 3.5 * w / 200 * minutes);
+  }
+
+  // Latihan tambahan hari ini. Kalorinya menambah target harian, bukan mengurangi kalori makan.
+  function dayExercise(d) {
+    return db.exercise[d] || [];
+  }
+
+  function exerciseKcalOf(d) {
+    return dayExercise(d).reduce((t, e) => t + e.kcal, 0);
+  }
+
+  function exerciseCard() {
+    const list = dayExercise(day);
+    const total = exerciseKcalOf(day);
+    const rows = list.map((e, i) => `
+      <div class="wrow">
+        <span>${esc(e.name)} · ${e.min} menit</span>
+        <b>+${fmt(e.kcal)} kkal</b>
+        <button class="ghost danger" data-act="delEx" data-i="${i}">Hapus</button>
+      </div>`).join('');
+    return `<section class="card">
+      <div class="whead">
+        <div><h3>Olahraga tambahan</h3><p class="muted">Kalori yang terbakar menambah target harian · +${fmt(total)} kkal</p></div>
+      </div>
+      <form id="exForm" class="exform">
+        <label>Olahraga<select name="ex">${EXERCISES.map((e, i) => `<option value="${i}">${esc(e[0])} (MET ${e[1]})</option>`).join('')}</select></label>
+        <label>Durasi (menit)<input name="min" inputmode="numeric" value="40"></label>
+        <button class="btn full" type="submit">Tambah olahraga</button>
+      </form>
+      ${rows || '<p class="muted">Belum ada olahraga tercatat hari ini.</p>'}
+    </section>`;
+  }
+
+  function addExercise(f) {
+    const d = new FormData(f);
+    const e = EXERCISES[Number(d.get('ex'))];
+    const min = num(d.get('min'));
+    if (!e || !min) return toast('Isi durasi dulu');
+    (db.exercise[day] ||= []).push({ name: e[0], met: e[1], min, kcal: exerciseKcal(e[1], min) });
+    save();
+    render();
+    toast('Olahraga ditambahkan');
+  }
+
+  function delExercise(i) {
+    const list = db.exercise[day] || [];
+    list.splice(Number(i), 1);
+    if (!list.length) delete db.exercise[day];
+    save();
+    render();
+  }
+
   const slotOf = m => {
     if (m.slot) return m.slot;
     const h = parseInt(m.time, 10);
@@ -417,6 +508,7 @@
     days: {},
     weights: [],
     water: {},
+    exercise: {},
     if: { ...IF_DEFAULT },
     gym: { freq: 3 },
     sched: {},
@@ -747,10 +839,12 @@
         <button class="btn full" data-go="profile">Buka Profil</button></section>`;
     }
     const t = calc(db.profile);
+    const exKcal = exerciseKcalOf(day);
     const meals = db.days[day] || [];
     const s = sumItems(meals.flatMap(m => m.items));
-    const left = t.kcal - s.kcal;
-    const pct = Math.min(100, s.kcal / t.kcal * 100);
+    const target = t.kcal + exKcal;
+    const left = target - s.kcal;
+    const pct = Math.min(100, s.kcal / target * 100);
     const isToday = day === ymd(new Date());
     return `
       <div class="athletic-headline">YOUR NUTRITION JOURNEY<br><em>STARTS NOW.</em></div>
@@ -773,11 +867,12 @@
           <div class="donut-cell donut-fat"><small>Lemak</small><b>${fmt(s.fat)}</b><span>gram</span></div>
           <div class="donut-center"><strong>${Math.round(pct)}%</strong><small>target</small></div>
         </div>
-        <div class="nutrition-footer"><span>${left >= 0 ? 'Sisa' : 'Lebih'} <b>${fmt(Math.abs(left))} kkal</b></span><span>Target ${fmt(t.kcal)} kkal</span></div>
+        <div class="nutrition-footer"><span>${left >= 0 ? 'Sisa' : 'Lebih'} <b>${fmt(Math.abs(left))} kkal</b></span><span>Target ${fmt(target)} kkal</span></div>
         <div class="macro-targets"><span>Protein ${fmt(s.protein)}/${fmt(t.protein)} g</span><span>Karbo ${fmt(s.carbs)}/${fmt(t.carbs)} g</span><span>Lemak ${fmt(s.fat)}/${fmt(t.fat)} g</span></div>
       </section>
       <div class="quick-actions"><button data-act="add"><span>＋</span>Catat makanan</button><button data-act="water" data-ml="250" data-n="Air putih"><span>◉</span>Air +250 ml</button><button data-go="stats"><span>◷</span>Makro</button></div>
       ${camCard()}
+      ${exerciseCard()}
       ${dayRecap()}
       ${ifDone()}
       ${ifCard()}
@@ -2095,6 +2190,7 @@
       case 'saveMeal': return saveMeal();
       case 'water': return addWater(Number(d.ml), d.n);
       case 'delWater': return delWater();
+      case 'delEx': return delExercise(d.i);
       case 'if': return openIf();
       case 'ifOff': return ifOff();
       case 'tick': return toggleSched(d.k, d.d);
@@ -2116,6 +2212,7 @@
   document.addEventListener('submit', e => {
     e.preventDefault();
     if (e.target.id === 'profForm') saveProfile(e.target);
+    else if (e.target.id === 'exForm') addExercise(e.target);
     else if (e.target.id === 'weightForm') logWeight(e.target);
     else if (e.target.id === 'aiForm') saveAi(e.target);
     else if (e.target.id === 'ifForm') saveIf(e.target);
