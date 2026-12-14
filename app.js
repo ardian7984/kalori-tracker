@@ -363,6 +363,9 @@
     ['Ayam KFC sayap', 320, 22, 24, 6, 0, '1 potong (40 g)', 40],
     ['Ayam KFC kepala', 280, 20, 21, 5, 0, '1 potong (30 g)', 30],
     ['Ayam KFC leher', 250, 18, 19, 4, 0, '1 potong (40 g)', 40],
+    ['Bakwan kawi', 500, 8, 30, 50, 2, '1 porsi (60 g)', 60],
+    ['Bakso bakar', 180, 10, 9, 10, 0.5, '1 tusuk (50 g)', 50],
+    ['Bakwan kawi bakso urat', 104, 5, 5, 9, 1, '1 porsi (500 g)', 500],
   ];
 
   // Nama lama yang digantikan data MD di atas.
