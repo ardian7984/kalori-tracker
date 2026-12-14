@@ -366,6 +366,9 @@
     ['Bakwan kawi', 500, 8, 30, 50, 2, '1 porsi (60 g)', 60],
     ['Bakso bakar', 180, 10, 9, 10, 0.5, '1 tusuk (50 g)', 50],
     ['Bakwan kawi bakso urat', 104, 5, 5, 9, 1, '1 porsi (500 g)', 500],
+    ['Nasi bungkus kucingan', 167, 6, 5, 25, 1, '1 bungkus (150 g)', 150],
+    ['Nasi kucing', 158, 5, 4, 25, 1, '1 bungkus (120 g)', 120],
+    ['Telur asin', 184, 13, 13, 1, 0, '1 butir (75 g)', 75],
   ];
 
   // Nama lama yang digantikan data MD di atas.
