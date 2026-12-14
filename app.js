@@ -1933,7 +1933,9 @@
 
   function render() {
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    $('#subtitle').textContent = db.profile ? `Target ${fmt(calc(db.profile).kcal)} kkal per hari` : 'Atur profil untuk mulai';
+    $('#subtitle').textContent = db.profile
+      ? `Target ${fmt(calc(db.profile).kcal + exerciseKcalOf(ymd(new Date())))} kkal per hari`
+      : 'Atur profil untuk mulai';
     const view = { today: viewToday, stats: viewStats, katalog: viewKatalog, jadwal: viewJadwal, journal: viewJournal, profile: viewProfile }[tab]();
     $('#view').innerHTML = view;
     if (tab === 'katalog') paintKat(katBase(katQ));
