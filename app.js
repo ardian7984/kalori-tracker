@@ -381,6 +381,23 @@
     ['Klepon', 215, 3, 6, 38, 1.5, '1 porsi (100 g)', 100],
     ['Lumpia', 200, 6, 9, 26, 1.2, '1 buah (60 g)', 60],
     ['Molen kecil', 320, 4, 14, 48, 1.2, '1 buah (20 g)', 20],
+    // Minuman sachet dan kemasan lokal
+    ['Good Day Cappuccino', 440, 4, 12, 92, 0, '1 sachet (25 g)', 25],
+    ['Good Day Mocacinno', 480, 4, 14, 96, 0, '1 sachet (25 g)', 25],
+    ['Good Day Coolin / Freeze', 400, 0, 0, 100, 0, '1 sachet (20 g)', 20],
+    ['Torabika Cappuccino', 440, 4, 12, 92, 0, '1 sachet (25 g)', 25],
+    ['Torabika Susu', 440, 6, 12, 86, 0, '1 sachet (23 g)', 23],
+    ['Jahe Wangi', 400, 0.5, 0.5, 98, 0, '1 sachet (20 g)', 20],
+    ['Jahe Susu', 409, 9, 9, 82, 0, '1 sachet (22 g)', 22],
+    ['Nutrisari', 400, 1.3, 0, 99, 0, '1 sachet (15 g)', 15],
+    ['Nutrisari Zero Sugar', 60, 1, 0, 14, 0, '1 sachet (12 g)', 12],
+    ['Diamond Cranberry Juice', 60, 0, 0, 15, 0, '1 kotak (250 ml)', 250],
+    ['Kapal Api 3 in 1', 450, 3, 15, 70, 0, '1 sachet (20 g)', 20],
+    ['Nescafe Ice Roast', 460, 4, 16, 72, 0, '1 sachet (25 g)', 25],
+    ['Nescafe Classic', 280, 10, 1, 60, 0, '1 sachet (1,8 g)', 1.8],
+    ['Energen', 407, 4, 8, 81, 0, '1 sachet (27 g)', 27],
+    ['Teh tawar', 1, 0, 0, 0.2, 0, '1 gelas (250 ml)', 250],
+    ['Wedang uwuh', 24, 0.2, 0.2, 5.5, 0, '1 gelas (250 ml)', 250],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -894,7 +911,8 @@
   // ---------- Views ----------
 
   const EMO = [
-    [/montblanc|dirty latte|mocktail/i, '🥤'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
+    [/montblanc|dirty latte|mocktail/i, '🥤'], [/good day|torabika|kapal api|nescafe|energen|nutrisari/i, '☕'],
+    [/jahe|wedang/i, '🫖'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
     [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
     [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
