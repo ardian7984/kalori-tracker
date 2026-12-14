@@ -123,6 +123,22 @@
   // Data dari ringkasan TKPI / Panganku / FatSecret / PantauKalori.
   // Nama yang sudah ada diganti dengan data ini; nama baru ditambahkan.
   const MD_FOODS = [
+    ['Nasi padang paha ayam balado', 330, 22, 16, 28, 1.5, '1 piring (350 g)', 350],
+    ['Nasi padang telur', 290, 12, 14, 28, 1, '1 piring (300 g)', 300],
+    ['Nasi padang ayam goreng', 360, 22, 18, 28, 1, '1 piring (350 g)', 350],
+    ['Nasi padang pop (ayam pop)', 330, 20, 14, 30, 1, '1 piring (350 g)', 350],
+    ['Nasi padang polosan', 230, 5, 4, 44, 1, '1 piring (250 g)', 250],
+    ['Nasi padang kikil', 300, 14, 12, 34, 1, '1 piring (300 g)', 300],
+    ['Nasi padang dada ayam goreng', 340, 24, 17, 22, 1, '1 piring (350 g)', 350],
+    ['Nasi padang dada ayam bakar', 290, 24, 12, 22, 1, '1 piring (350 g)', 350],
+    ['Nasi padang dada ayam balado', 310, 24, 14, 24, 1.5, '1 piring (350 g)', 350],
+    ['Nasi padang lele', 300, 16, 12, 32, 1, '1 piring (350 g)', 350],
+    ['Lele penyet', 180, 16, 9, 9, 1, '1 porsi (200 g)', 200],
+    ['Ayam penyet paha', 240, 20, 14, 10, 1, '1 porsi (250 g)', 250],
+    ['Ayam penyet dada', 200, 22, 8, 10, 1, '1 porsi (250 g)', 250],
+    ['Tempe penyet', 200, 12, 12, 12, 2, '1 porsi (100 g)', 100],
+    ['Terong goreng', 190, 2, 14, 13, 3, '1 potong (80 g)', 80],
+    ['Jukut goreng', 180, 4, 12, 15, 2, '1 mangkuk (150 g)', 150],
     ['Nasi putih', 175, 2.7, 0.3, 40, 0.2, '1 centong (100 g)', 100],
     ['Nasi merah', 110, 2.6, 0.9, 23, 1.8, '1 centong (100 g)', 100],
     ['Nasi goreng', 264, 5, 8, 41, 1, '1 piring (190 g)', 190],
