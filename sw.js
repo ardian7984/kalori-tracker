@@ -1,4 +1,4 @@
-const CACHE = 'kalori-v51';
+const CACHE = 'kalori-v52';
 const SHELL = ['./', './index.html', './styles.css?v=39', './app.js?v=39', './bg.svg', './manifest.webmanifest', './img/exercise-fullbody.jpg', './img/welcome-food.jpg'];
 
 self.addEventListener('install', e => {

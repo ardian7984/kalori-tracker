@@ -762,8 +762,8 @@
     const fat = it.fat || 0;
     const sugar = (it.carbs || 0) - (it.fiber || 0);
     if (kcal >= Math.max(500, t * 0.28)) return ['high', 'Tinggi kalori'];
-    if (sugar >= 10 && protein < 5 && fat < 7) return ['safe', 'Karbo tinggi, jaga porsi'];
-    if (kcal <= Math.max(150, t * 0.2) && (protein >= 7 || (fat <= 5 && (it.fiber || 0) >= 2))) return ['good', 'Bagus untuk diet'];
+    if (kcal <= Math.max(150, t * 0.2) && (protein >= 7 || (fat <= 5 && (it.fiber || 0) >= 2))) return ['good', 'Bagus diet'];
+    if (sugar >= 10 && protein < 5 && fat < 7) return ['safe', 'Karbo tinggi'];
     return ['safe', 'Masih aman'];
   }
 
