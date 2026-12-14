@@ -14,6 +14,7 @@ Pelacak kalori harian. Lampirkan foto makanan, AI memperkirakan kalori dan zat g
 - Database makanan lokal dari ringkasan TKPI/Panganku/FatSecret/PantauKalori: nasi dan olahan karbohidrat, lauk hewani dan nabati, soto dan hidangan berkuah, sayur, gorengan serta jajanan pasar
 - Database jajanan kekinian dan produk minimarket: seblak, cilok, cireng, batagor, corndog, takoyaki, menu Mixue dan kopi kekinian, whey protein, makanan ringan serta minuman kemasan Indomaret/Alfamart
 - Porsi makanan bisa diatur pecahan (¼, ½, ¾, 1¼ dan seterusnya) di katalog dan di form tambah makanan, jadi tidak harus satu porsi penuh
+- Edukasi warna makanan (merah = tinggi kalori, kuning = masih aman, hijau = bagus untuk diet), pop-up saran makanan lebih ringan saat menambah makanan tinggi kalori, dan kartu edukasi harian yang menyarankan protein di siang hari serta makan malam ringan
 - Saran menu harian yang menyesuaikan sisa target kalori dan kebiasaan makanan yang sudah dicatat
 - Bisa dipasang ke Layar Utama iPhone (PWA)
 

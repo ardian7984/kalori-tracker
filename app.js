@@ -724,12 +724,91 @@
       });
   }
 
+  // Warna makanan: merah = tinggi kalori, kuning = masih aman, hijau = bagus untuk diet.
+  function levelOf(kcal) {
+    const t = db.profile ? calc(db.profile).kcal : 2000;
+    if (kcal >= Math.max(500, t * 0.28)) return ['high', 'Tinggi kalori'];
+    if (kcal <= Math.max(250, t * 0.18)) return ['good', 'Bagus untuk diet'];
+    return ['safe', 'Masih aman'];
+  }
+
+  const LIGHT_KEYS = ['sate ayam', 'dimsum', 'siomay', 'capcay', 'sayur sop', 'nasi kucing', 'nasi bungkus kucingan', 'ayam bakar', 'ikan pepes', 'tempe', 'tahu'];
+  function lighterOptions(kcal) {
+    const cap = Math.max(250, Math.min(450, kcal * 0.55));
+    const out = [];
+    for (const k of LIGHT_KEYS) {
+      const f = FOOD_DB.find(x => x[0].toLowerCase().includes(k));
+      if (!f) continue;
+      const p = perPortion(f);
+      out.push({ name: f[0], kcal: Math.round(p.kcal), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), fiber: r1(p.fiber) });
+    }
+    return out.slice(0, 5);
+  }
+
+  let tipState = null;
+
+  function confirmHigh(item, commit) {
+    const lvl = levelOf(item.kcal);
+    if (lvl[0] !== 'high' || !db.profile) return commit(item);
+    const opts = lighterOptions(item.kcal);
+    const t = calc(db.profile).kcal;
+    tipState = { item, commit, opts };
+    $('#tipCard').innerHTML = `
+      <div class="tip-head"><span class="lvl high">Tinggi kalori</span><button class="ghost" data-act="tipClose">Tutup</button></div>
+      <h3>${esc(item.name)}</h3>
+      <p class="muted">${fmt(item.kcal)} kkal, sekitar ${Math.round(item.kcal / t * 100)}% dari target harianmu. Mau ganti yang lebih ringan?</p>
+      <div class="tip-opts">${opts.map((o, i) => `<button class="tip-opt" data-act="tipPick" data-i="${i}"><b>${esc(o.name)}</b><small>${fmt(o.kcal)} kkal · P ${r1(o.protein)} g</small></button>`).join('')}</div>
+      <button class="btn full" data-act="tipKeep">Tetap tambahkan</button>
+      <p class="muted">Merah = tinggi kalori, kuning = masih aman, hijau = bagus untuk diet.</p>`;
+    $('#tip').classList.remove('hidden');
+  }
+
+  function closeTip() {
+    $('#tip').classList.add('hidden');
+    tipState = null;
+  }
+
+  function tipKeep() {
+    const s = tipState;
+    closeTip();
+    if (s) s.commit(s.item);
+  }
+
+  function tipPick(i) {
+    const s = tipState;
+    const o = s && s.opts[Number(i)];
+    closeTip();
+    if (!s || !o) return;
+    s.commit({ name: o.name, kcal: o.kcal, protein: o.protein, fat: o.fat, carbs: o.carbs, fiber: o.fiber });
+  }
+
+  function adviceCard() {
+    if (!db.profile) return '';
+    const d = ymd(new Date());
+    const t = calc(db.profile);
+    const s = sumItems((db.days[d] || []).flatMap(m => m.items));
+    const left = t.kcal + exerciseKcalOf(d) - s.kcal;
+    const h = new Date().getHours();
+    const tips = [];
+    if (h < 15 && s.protein < t.protein * 0.6) tips.push(['good', 'Hijau', 'Tambahkan protein siang ini', 'Ayam, ikan, telur, tempe atau yogurt, supaya malam tidak perlu makan berat.']);
+    if (left < t.kcal * 0.3) tips.push(['high', 'Merah', `Sisa ${fmt(Math.max(0, left))} kkal`, 'Pilih makan malam ringan: sayur sop, capcay, dimsum, siomay atau nasi kucingan.']);
+    if (s.fiber < t.fiber * 0.5) tips.push(['safe', 'Kuning', 'Serat masih kurang', 'Tambah sayur atau buah segar hari ini.']);
+    if (!tips.length) tips.push(['good', 'Hijau', 'Pola makanmu sudah baik', 'Jaga porsi dan tambah protein di tiap waktu makan.']);
+    return `<section class="card advice">
+      <h3>Edukasi hari ini</h3>
+      ${tips.slice(0, 2).map(([, label, title, body]) => `<div class="advice-row"><span class="lvl ${label.toLowerCase() === 'merah' ? 'high' : label.toLowerCase() === 'kuning' ? 'safe' : 'good'}">${label}</span><div><b>${title}</b><small>${body}</small></div></div>`).join('')}
+      <p class="muted">Warna makanan: merah = tinggi kalori, kuning = masih aman, hijau = bagus untuk diet.</p>
+    </section>`;
+  }
+
   function paintFood(list, note) {
     foodList = list;
-    const rows = list.map((f, i) => `
+    const rows = list.map((f, i) => {
+      const lvl = levelOf(perPortion(f).kcal);
+      return `
       <div class="item">
-        <b>${esc(f.name)}</b> <span class="muted">· ${f.src}</span>
-        <div class="muted">per 100 g: ${fmt(f.kcal)} kkal · P ${r1(f.protein)} · L ${r1(f.fat)} · K ${r1(f.carbs)} g</div>
+        <b><i class="dot ${lvl[0]}"></i>${esc(f.name)}</b> <span class="muted">· ${f.src}</span>
+        <div class="muted">per 100 g: ${fmt(f.kcal)} kkal · P ${r1(f.protein)} · L ${r1(f.fat)} · K ${r1(f.carbs)} g · <span class="lvltxt ${lvl[0]}">${lvl[1]}</span></div>
         <div class="row" style="margin-top:8px">
           <input id="fg${i}" inputmode="decimal" value="${f.grams || 100}" style="flex:none;width:90px">
           <span class="muted">g${f.portion ? ` (${esc(f.portion)})` : ''}</span>
@@ -740,7 +819,8 @@
           <button class="ghost" data-act="frac" data-i="${i}" data-f="1">1</button>
           <button class="ghost" data-act="addFood" data-i="${i}">+ Tambah</button>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     $('#foodRes').innerHTML = rows + (note ? `<p class="muted">${note}</p>` : '');
   }
 
@@ -783,17 +863,20 @@
     const g = num(document.getElementById('fg' + i).value);
     if (!f || !g) return toast('Isi jumlah gram dulu');
     const k = g / 100;
-    sh.items.push({
+    const item = {
       name: `${f.name} (${Math.round(g)} g)`,
-      kcal: f.kcal * k,
-      protein: f.protein * k,
-      fat: f.fat * k,
-      carbs: f.carbs * k,
-      fiber: f.fiber * k,
+      kcal: Math.round(f.kcal * k),
+      protein: r1(f.protein * k),
+      fat: r1(f.fat * k),
+      carbs: r1(f.carbs * k),
+      fiber: r1(f.fiber * k),
+    };
+    confirmHigh(item, it => {
+      sh.items.push(it);
+      foodList = [];
+      renderSheet();
+      toast('Ditambahkan ke rincian');
     });
-    foodList = [];
-    renderSheet();
-    toast('Ditambahkan ke rincian');
   }
 
   // ---------- Views ----------
@@ -878,6 +961,7 @@
       </section>
       <div class="quick-actions"><button data-act="add"><span>＋</span>Catat makanan</button><button data-act="water" data-ml="250" data-n="Air putih"><span>◉</span>Air +250 ml</button><button data-go="stats"><span>◷</span>Makro</button></div>
       ${camCard()}
+      ${adviceCard()}
       ${exerciseCard()}
       ${dayRecap()}
       ${ifDone()}
@@ -1790,10 +1874,11 @@
     el.innerHTML = list.length ? list.map((f, i) => {
       const qty = katQty[f.name] || 1;
       const p = perPortion(f, qty);
-      return `<article class="fcard">
+      const lvl = levelOf(p.kcal);
+      return `<article class="fcard ${lvl[0]}">
         <div class="fthumb">${mealEmoji([{ name: f.name }])}</div>
         <div class="fbody">
-          <b>${esc(f.name)}</b>
+          <b>${esc(f.name)}</b><span class="lvl ${lvl[0]}">${lvl[1]}</span>
           <div class="muted">${qty !== 1 ? `${qtyLabel(qty)} × ` : ''}${esc(f.portion || `${f.grams || 100} g`)} · ${fmt(p.kcal)} kkal</div>
           <div class="mbadges"><span class="mb pro">P ${r1(p.protein)} g</span><span class="mb carb">K ${r1(p.carbs)} g</span><span class="mb fat">L ${r1(p.fat)} g</span></div>
           <div class="fact">
@@ -1835,9 +1920,13 @@
       name: qty !== 1 ? `${f.name} (${qtyLabel(qty)} porsi)` : f.name,
       kcal: Math.round(p.kcal), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), fiber: r1(p.fiber),
     };
-    (db.days[day] ||= []).push({ id: uid(), time: nowTime(), slot: slotNow(), thumb: '', items: [item] });
-    save();
-    toast(`${f.name} (+${fmt(p.kcal)} kkal) ditambahkan!`);
+    const slot = slotNow();
+    confirmHigh(item, it => {
+      (db.days[day] ||= []).push({ id: uid(), time: nowTime(), slot, thumb: '', items: [it] });
+      save();
+      render();
+      toast(`${it.name} (+${fmt(it.kcal)} kkal) ditambahkan!`);
+    });
   }
 
   function streak() {
@@ -1871,6 +1960,7 @@
       </div>
       <input id="katQ" class="field" type="search" placeholder="Cari makanan, misal: nasi goreng" value="${esc(katQ)}">
       <div class="pills">${pills}</div>
+      <p class="legend"><i class="dot high"></i>Tinggi kalori <i class="dot safe"></i>Masih aman <i class="dot good"></i>Bagus untuk diet</p>
       <p class="muted">Porsi bisa diatur: ketuk − untuk ¾, ½ atau ¼ porsi, lalu + untuk menambah.</p>
       <p id="katNote" class="muted"></p>
       <div id="katList"></div>`;
@@ -2146,6 +2236,7 @@
     const calendarButton = e.target.closest('[data-calendar]');
     if (calendarButton) { day = calendarButton.dataset.calendar; render(); return; }
     if (e.target.id === 'sheet') return closeSheet();
+    if (e.target.id === 'tip') return closeTip();
     const el = e.target.closest('[data-tab],[data-go],[data-day],[data-act]');
     if (!el) return;
     const d = el.dataset;
@@ -2209,6 +2300,9 @@
       case 'xtick': return toggleEx(d.x, d.d);
       case 'gfreq': return setGymFreq(d.f === 'body' ? 'body' : Number(d.f));
       case 'menuAdd': return addMenu(Number(d.i));
+      case 'tipKeep': return tipKeep();
+      case 'tipPick': return tipPick(d.i);
+      case 'tipClose': return closeTip();
       case 'delWeight':
         db.weights = db.weights.filter(w => w.date !== d.id);
         save();

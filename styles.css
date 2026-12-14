@@ -382,6 +382,36 @@ label.tight textarea { font-size: 14px; padding: 8px 12px; }
 .fbody small { font-size: 11.5px; }
 .fbody .muted { font-size: 12px; }
 .schedcard { cursor: pointer; }
+
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+.dot.high { background: #EF4444; }
+.dot.safe { background: #F59E0B; }
+.dot.good { background: #22C55E; }
+.legend { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); margin: -4px 0 8px; }
+.lvl { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-bottom: 4px; }
+.fbody .lvl { margin: 4px 0 0; }
+.lvl.high { background: rgba(239, 68, 68, .16); color: #DC2626; }
+.lvl.safe { background: rgba(245, 158, 11, .18); color: #B45309; }
+.lvl.good { background: rgba(34, 197, 94, .16); color: #15803D; }
+.lvltxt.high { color: #DC2626; font-weight: 700; }
+.lvltxt.safe { color: #B45309; font-weight: 700; }
+.lvltxt.good { color: #15803D; font-weight: 700; }
+.fcard.high { border-left: 4px solid #EF4444; }
+.fcard.safe { border-left: 4px solid #F59E0B; }
+.fcard.good { border-left: 4px solid #22C55E; }
+
+.tip { z-index: 12; }
+.tip-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.tip-opts { display: grid; gap: 8px; margin: 10px 0 12px; }
+.tip-opt { text-align: left; font: inherit; border: 1px solid var(--line); background: var(--bg); border-radius: 14px; padding: 10px 12px; color: var(--text); cursor: pointer; transition: transform .2s ease-out; }
+.tip-opt:active { transform: scale(.98); }
+.tip-opt b { display: block; font-size: 14px; }
+.tip-opt small { display: block; font-size: 12px; color: var(--muted); }
+
+.advice-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.advice-row .lvl { flex: none; margin: 0; }
+.advice-row b { display: block; font-size: 14px; }
+.advice-row small { display: block; font-size: 12px; color: var(--muted); }
 .planrow {
   display: flex;
   gap: 10px;
