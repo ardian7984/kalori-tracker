@@ -369,6 +369,11 @@
     ['Nasi bungkus kucingan', 167, 6, 5, 25, 1, '1 bungkus (150 g)', 150],
     ['Nasi kucing', 158, 5, 4, 25, 1, '1 bungkus (120 g)', 120],
     ['Telur asin', 184, 13, 13, 1, 0, '1 butir (75 g)', 75],
+    ['Lotek', 120, 4, 6, 14, 2, '1 porsi (250 g)', 250],
+    ['Kerupuk putih mentah (kanji)', 350, 0.5, 1, 84, 0.5, '1 bungkus (50 g)', 50],
+    ['Kerupuk putih goreng (kanji)', 480, 1, 24, 66, 0.5, '1 bungkus (50 g)', 50],
+    ['Kerupuk merah mentah (kanji)', 345, 0.5, 1, 83, 0.5, '1 bungkus (50 g)', 50],
+    ['Kerupuk merah goreng (kanji)', 470, 1, 23, 65, 0.5, '1 bungkus (50 g)', 50],
   ];
 
   // Nama lama yang digantikan data MD di atas.
