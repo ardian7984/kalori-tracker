@@ -630,6 +630,21 @@
     $('#foodRes').innerHTML = rows + (note ? `<p class="muted">${note}</p>` : '');
   }
 
+  // Kolom pencarian dikosongkan sendiri supaya tidak perlu menghapus teks lama.
+  const SEARCH_IDLE_MS = 12000;
+  const searchIdle = new Map();
+  function clearSearchLater(id, reset) {
+    clearTimeout(searchIdle.get(id));
+    searchIdle.set(id, setTimeout(() => {
+      const input = document.getElementById(id);
+      if (!input) return;
+      if (input.value !== '') {
+        input.value = '';
+        reset('');
+      }
+    }, SEARCH_IDLE_MS));
+  }
+
   function onFoodQuery(text) {
     const q = text.trim();
     const seq = ++foodSeq;
@@ -646,6 +661,7 @@
         if (seq === foodSeq) paintFood(local, 'Pencarian internet tidak tersedia. Hasil lokal tetap bisa dipakai.');
       }
     }, 500);
+    clearSearchLater('foodQ', q2 => onFoodQuery(q2));
   }
 
   function addFood(i) {
@@ -1690,6 +1706,7 @@
         if (seq === katSeq && $('#katNote')) $('#katNote').textContent = 'Pencarian internet tidak tersedia. Hasil lokal tetap bisa dipakai.';
       }
     }, 500);
+    clearSearchLater('katQ', q2 => onKatQuery(q2));
   }
 
   function quickAdd(i) {
