@@ -412,6 +412,11 @@
     ['Nasi goreng vegetarian', 160, 7, 6, 23, 2.5, '1 piring (250 g)', 250],
     ['Tahu bakso besar', 220, 13, 14, 8, 0.5, '1 buah (70 g)', 70],
     ['Tahu bakso kecil', 215, 12, 13, 8, 0.5, '1 buah (35 g)', 35],
+    ['Pai kacang', 450, 8, 24, 52, 2.5, '1 potong (60 g)', 60],
+    ['Pai buah', 320, 3, 14, 46, 1.5, '1 potong (70 g)', 70],
+    ['Nastar', 500, 5, 24, 65, 1, '1 biji (8 g)', 8],
+    ['Putri salju', 450, 4, 22, 60, 1, '1 kue (10 g)', 10],
+    ['Lidah kucing', 500, 4, 24, 68, 0.8, '1 kue (5 g)', 5],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -935,6 +940,7 @@
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/good day|torabika|kapal api|nescafe|energen|nutrisari/i, '☕'],
     [/jahe|wedang/i, '🫖'], [/bajigur|bandrek/i, '🥥'], [/sate/i, '🍢'], [/tengkleng|tongseng|gulai/i, '🍲'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
+    [/pai/i, '🥧'], [/nastar|putri salju|lidah kucing/i, '🍪'], [/kue/i, '🍩'],
     [/tahu bakso/i, '🍢'], [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
     [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
@@ -1965,6 +1971,9 @@
     clearSearchLater('katQ', q2 => onKatQuery(q2));
   }
 
+  // Camilan: kue, pai, biskuit, keripik dan jajanan sejenis dicatat di sesi Camilan.
+  const SNACK_RE = /pai|nastar|putri salju|lidah kucing|kue|donat|cookies|kerupuk|kripik|keripik|cireng|basreng|molen|lumpia|klepon|onde|soyjoy|fitbar|beng-beng|oreo|pocky|silverqueen|nabati|biskuit|crackers|es krim|choco|coklat|seblak|cilok|cimol|maklor|cilor|takoyaki|corndog|croffle/i;
+
   function quickAdd(i) {
     const f = katShown[i];
     if (!f) return;
@@ -1974,7 +1983,7 @@
       name: qty !== 1 ? `${f.name} (${qtyLabel(qty)} porsi)` : f.name,
       kcal: Math.round(p.kcal), protein: r1(p.protein), fat: r1(p.fat), carbs: r1(p.carbs), fiber: r1(p.fiber),
     };
-    const slot = slotNow();
+    const slot = SNACK_RE.test(f.name) ? 'Camilan' : slotNow();
     confirmHigh(item, it => {
       (db.days[day] ||= []).push({ id: uid(), time: nowTime(), slot, thumb: '', items: [it] });
       save();
