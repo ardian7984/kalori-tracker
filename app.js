@@ -410,6 +410,8 @@
     ['Ayam lada hitam', 165, 20, 7, 5, 0.5, '1 porsi (150 g)', 150],
     ['Nasi goreng Hongkong', 207, 10, 8, 26, 1, '1 piring (300 g)', 300],
     ['Nasi goreng vegetarian', 160, 7, 6, 23, 2.5, '1 piring (250 g)', 250],
+    ['Tahu bakso besar', 220, 13, 14, 8, 0.5, '1 buah (70 g)', 70],
+    ['Tahu bakso kecil', 215, 12, 13, 8, 0.5, '1 buah (35 g)', 35],
   ];
 
   // Nama lama yang digantikan data MD di atas.
@@ -933,7 +935,7 @@
   const EMO = [
     [/montblanc|dirty latte|mocktail/i, '🥤'], [/good day|torabika|kapal api|nescafe|energen|nutrisari/i, '☕'],
     [/jahe|wedang/i, '🫖'], [/bajigur|bandrek/i, '🥥'], [/sate/i, '🍢'], [/tengkleng|tongseng|gulai/i, '🍲'], [/softdough|cranberry|sourdough/i, '🍞'], [/cookies/i, '🍪'],
-    [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
+    [/tahu bakso/i, '🍢'], [/sosis/i, '🌭'], [/sop/i, '🥣'], [/tahu crispy/i, '🍢'], [/kripik|keripik/i, '🍟'],
     [/gendar|puli/i, '🍙'], [/pecel|kupat tahu|tahu tek/i, '🥗'],
     [/crackers|biskuit/i, '🍘'], [/roti|bagelen|bluder|sisir/i, '🍞'],
     [/kebab/i, '🥙'], [/molen/i, '🍌'], [/bakpao/i, '🥟'], [/siomay|batagor/i, '🥟'], [/es krim|mixue|boba|milk tea|thai tea/i, '🧋'],
