@@ -406,6 +406,10 @@
     ['Nasi goreng kambing', 233, 12, 10, 26, 1, '1 piring (300 g)', 300],
     ['Nasi goreng sapi', 227, 12, 9, 27, 1, '1 piring (300 g)', 300],
     ['Es jeruk', 36, 0.3, 0.1, 9, 0.1, '1 gelas (250 ml)', 250],
+    ['Ayam telur asin', 180, 18, 11, 6, 0.5, '1 porsi (150 g)', 150],
+    ['Ayam lada hitam', 165, 20, 7, 5, 0.5, '1 porsi (150 g)', 150],
+    ['Nasi goreng Hongkong', 207, 10, 8, 26, 1, '1 piring (300 g)', 300],
+    ['Nasi goreng vegetarian', 160, 7, 6, 23, 2.5, '1 piring (250 g)', 250],
   ];
 
   // Nama lama yang digantikan data MD di atas.
