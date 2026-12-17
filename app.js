@@ -928,6 +928,11 @@
       fiber: r1(f.fiber * k),
     };
     confirmHigh(item, it => {
+      if (!sh.items.length && SNACK_RE.test(f.name)) {
+        sh.slot = 'Camilan';
+        const sel = document.getElementById('slotSel');
+        if (sel) sel.value = 'Camilan';
+      }
       sh.items.push(it);
       foodList = [];
       renderSheet();
